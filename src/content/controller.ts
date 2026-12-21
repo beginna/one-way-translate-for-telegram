@@ -19,12 +19,21 @@ interface MessageState {
   snapshot: string;
   showing: ShowMode;
   entries: TextEntry[];
+  /**
+   * All text nodes of the message text at the time it was translated, also the
+   * ones without letters that were not changed. A text node that is not in
+   * this set means Telegram changed the message.
+   */
+  knownNodes: Set<Text>;
   toggle?: HTMLElement;
 }
 
 const BATCH_SIZE = 15;
 const FLUSH_DELAY_MS = 120;
 const ERROR_RETRY_MS = 30_000;
+/** If a message is re-translated more often than this within the window, something keeps changing it: stop. */
+const MAX_RETRANSLATIONS = 4;
+const RETRANSLATION_WINDOW_MS = 15_000;
 
 /**
  * Finds message texts on the page, translates the visible ones and keeps
@@ -37,6 +46,8 @@ export class TranslationController {
   private readonly observed = new WeakSet<Element>();
   /** All message texts found so far, so that a settings change can re-check every one of them. */
   private readonly known = new Set<Element>();
+  /** Start times of recent re-translations per message (protection against endless loops). */
+  private readonly retranslations = new WeakMap<Element, number[]>();
   private readonly queue = new Set<Element>();
   private flushTimer: ReturnType<typeof setTimeout> | undefined;
   private inFlight = false;
@@ -123,19 +134,35 @@ export class TranslationController {
     const state = this.states.get(textElement);
     if (!state || state.status === 'pending') return;
     if (state.status === 'translated') {
-      const expectedNodes = new Set(state.entries.map((entry) => entry.node));
+      const current = serializeText(textElement, this.adapter.classify).textNodes;
       const intact =
         state.entries.every(
           (entry) =>
             textElement.contains(entry.node) &&
             entry.node.data === (state.showing === 'translated' ? entry.translated : entry.original),
-        ) && serializeText(textElement, this.adapter.classify).textNodes.every((node) => expectedNodes.has(node));
+        ) && current.every((node) => state.knownNodes.has(node));
       if (intact) return;
     } else if (serializeText(textElement, this.adapter.classify).markup === state.snapshot) {
       return;
     }
     this.reset(textElement);
+    if (!this.allowRetranslation(textElement)) {
+      // Something keeps changing this message. Leave the original and do not try again for this version.
+      console.warn('[TG OnlyTranslate] a message keeps changing, translation stopped for it');
+      const snapshot = serializeText(textElement, this.adapter.classify).markup;
+      this.setState(textElement, { status: 'skipped', snapshot, showing: 'original', entries: [], knownNodes: new Set() });
+      return;
+    }
     this.revisit(textElement);
+  }
+
+  /** Counts re-translations; false if there were too many in a short time. */
+  private allowRetranslation(textElement: Element): boolean {
+    const now = Date.now();
+    const recent = (this.retranslations.get(textElement) ?? []).filter((time) => now - time < RETRANSLATION_WINDOW_MS);
+    recent.push(now);
+    this.retranslations.set(textElement, recent);
+    return recent.length <= MAX_RETRANSLATIONS;
   }
 
   private revisit(textElement: Element): void {
@@ -174,6 +201,7 @@ export class TranslationController {
         snapshot: serialized.markup,
         showing: 'original',
         entries: [],
+        knownNodes: new Set(serialized.textNodes),
       });
       if (hasText) batch.push({ element, serialized });
       if (batch.length >= BATCH_SIZE) break;
@@ -187,7 +215,7 @@ export class TranslationController {
         await this.handleResult(batch[i]!.element, batch[i]!.serialized, results[i]);
       }
     } catch (error) {
-      console.warn('[TG Onlytranslate] translation request failed', error);
+      console.warn('[TG OnlyTranslate] translation request failed', error);
       for (const { element } of batch) this.markError(element);
     } finally {
       this.inFlight = false;
@@ -221,7 +249,7 @@ export class TranslationController {
     }
 
     if (!result || result.status === 'error') {
-      if (result) console.warn('[TG Onlytranslate]', result.message);
+      if (result) console.warn('[TG OnlyTranslate]', result.message);
       this.markError(element);
       return;
     }
@@ -237,6 +265,7 @@ export class TranslationController {
       this.applyPlan(element, state, plan);
       return;
     }
+    console.info('[TG OnlyTranslate] translated structure differs, translating the parts one by one');
     // The service changed the structure: translate each text part on its own.
     await this.translateNodesSeparately(element, state, serialized);
   }
@@ -260,7 +289,7 @@ export class TranslationController {
       }
       this.applyPlan(element, state, plan);
     } catch (error) {
-      console.warn('[TG Onlytranslate] fallback translation failed', error);
+      console.warn('[TG OnlyTranslate] fallback translation failed', error);
       this.markError(element);
     }
   }
@@ -274,6 +303,7 @@ export class TranslationController {
       const node = document.createTextNode('');
       insert.parent.insertBefore(node, insert.before);
       entries.push({ node, original: '', translated: insert.text });
+      state.knownNodes.add(node);
     }
     state.entries = entries;
     state.status = 'translated';

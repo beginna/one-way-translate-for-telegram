@@ -121,7 +121,7 @@ export class TranslationService {
       } catch (error) {
         const message = error instanceof ProviderError || error instanceof Error ? error.message : String(error);
         errors.push(message);
-        console.warn(`[TG Onlytranslate] provider ${id} failed, trying next`, error);
+        console.warn(`[TG OnlyTranslate] provider ${id} failed, trying next`, error);
       }
     }
     throw new Error(errors.join('; ') || 'No translation provider enabled');

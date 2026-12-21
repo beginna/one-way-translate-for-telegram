@@ -1,4 +1,4 @@
-# TG Onlytranslate
+# TG OnlyTranslate
 
 A browser extension for **Chrome** and **Firefox** that automatically translates
 [Telegram Web](https://web.telegram.org) into your preferred language: messages,
@@ -74,7 +74,7 @@ No tracking, no analytics.
 
 ### Was ist das?
 
-TG Onlytranslate übersetzt Telegram Web automatisch in deine Wunschsprache.
+TG OnlyTranslate übersetzt Telegram Web automatisch in deine Wunschsprache.
 Aktueller Stand: Meilenstein 4. In Telegram Web A (`/a/`) und Web K (`/k/`) werden Nachrichten und
 Bildunterschriften mit Google Translate in deine Browsersprache übersetzt.
 
@@ -94,7 +94,7 @@ Bildunterschriften mit Google Translate in deine Browsersprache übersetzt.
 3. Im Ordner **`firefox-mv3`** die Datei **`manifest.json`** auswählen.
 4. Firefox fragt nach dem Zugriff auf web.telegram.org bzw. nach der
    Datenübertragung: zustimmen. Falls nicht gefragt wird: Puzzle-Symbol in der
-   Symbolleiste → Zahnrad bei TG Onlytranslate → **„Immer auf web.telegram.org
+   Symbolleiste → Zahnrad bei TG OnlyTranslate → **„Immer auf web.telegram.org
    erlauben“**.
 5. Temporäre Add-ons verschwinden, wenn Firefox geschlossen wird. Danach die
    Schritte einfach wiederholen.
@@ -112,4 +112,4 @@ Bildunterschriften mit Google Translate in deine Browsersprache übersetzt.
    den Chat, der im Telegram-Tab offen ist), Sprachen, die nie übersetzt
    werden, Reihenfolge der Übersetzungsdienste und „Cache leeren“.
 5. Bei Problemen: **F12** → Reiter **Konsole**, dort stehen Meldungen mit
-   `[TG Onlytranslate]`.
+   `[TG OnlyTranslate]`.

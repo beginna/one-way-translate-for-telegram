@@ -24,7 +24,7 @@ export default defineContentScript({
     const client = detectTelegramClient(location.pathname);
     const adapter = client ? ADAPTERS[client] : undefined;
     if (!adapter) {
-      console.info(`[TG Onlytranslate] Telegram client "${client ?? 'unknown'}" is not supported yet`);
+      console.info(`[TG OnlyTranslate] Telegram client "${client ?? 'unknown'}" is not supported yet`);
       return;
     }
     // The settings page asks which chat is open, to show the "translate this chat" switch.
@@ -37,6 +37,6 @@ export default defineContentScript({
       return Promise.resolve(response);
     });
     await new TranslationController(adapter).start();
-    console.info(`[TG Onlytranslate] active (client: ${client})`);
+    console.info(`[TG OnlyTranslate] active (client: ${client})`);
   },
 });
