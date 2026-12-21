@@ -6,6 +6,8 @@ export interface TranslateOptions {
   targetLanguage: string;
   /** Texts are in the markup format from ../markup.ts. */
   format: 'html';
+  /** Browser tab the request comes from (needed by providers that run inside the page). */
+  tabId?: number;
 }
 
 export interface ProviderResult {

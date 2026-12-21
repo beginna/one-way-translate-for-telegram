@@ -3,8 +3,15 @@ import { TARGET_LANGUAGES, languageName } from '@/utils/language-list';
 import type { ChatInfoResponse, ContentMessage } from '@/utils/messages';
 import { getSettings, settingsItem, type ProviderId, type Settings } from '@/utils/settings';
 
-/** Providers that are already implemented. The others follow in a later version. */
-const IMPLEMENTED_PROVIDERS: ReadonlySet<ProviderId> = new Set<ProviderId>(['google']);
+/**
+ * Providers that can be used in this browser. The browser's own translator
+ * (Translator API) exists in Chrome-based browsers, not in Firefox.
+ */
+const AVAILABLE_PROVIDERS: ReadonlySet<ProviderId> = new Set<ProviderId>([
+  'google',
+  'microsoft',
+  ...('Translator' in globalThis && 'LanguageDetector' in globalThis ? (['browser'] as const) : []),
+]);
 const PROVIDER_NAMES: Record<ProviderId, string> = {
   google: 'Google Translate',
   microsoft: 'Microsoft Translator',
@@ -141,7 +148,7 @@ const providersList = $('providers');
 function renderProviders(): void {
   providersList.replaceChildren();
   settings.providers.forEach((provider, index) => {
-    const implemented = IMPLEMENTED_PROVIDERS.has(provider.id);
+    const implemented = AVAILABLE_PROVIDERS.has(provider.id);
     const item = document.createElement('li');
     if (!implemented) item.classList.add('soon');
 
@@ -159,7 +166,7 @@ function renderProviders(): void {
     name.textContent = PROVIDER_NAMES[provider.id];
     if (!implemented) {
       const note = document.createElement('small');
-      note.textContent = t('optProviderSoon');
+      note.textContent = t('optProviderUnavailable');
       name.appendChild(note);
     }
 

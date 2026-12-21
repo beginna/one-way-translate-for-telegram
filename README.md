@@ -5,10 +5,11 @@ A browser extension for **Chrome** and **Firefox** that automatically translates
 media captions, channel names and channel descriptions. Every message is
 translated on its own, so chats that mix several languages work too.
 
-> **Status:** early development (milestone 4 of 7). Messages and captions in
-> Telegram Web A (`/a/`) and Web K (`/k/`) are translated with Google Translate.
-> A click on the extension button opens the settings page in a tab. More
-> translation services follow.
+> **Status:** early development (milestone 5 of 7). Messages and captions in
+> Telegram Web A (`/a/`) and Web K (`/k/`) are translated with Google Translate,
+> Microsoft Translator or the browser's own translator (Chrome only), with
+> automatic fallback to the next service, rate limiting and a persistent cache.
+> A click on the extension button opens the settings page in a tab.
 
 *Deutsche Anleitung weiter unten: [Auf Deutsch](#auf-deutsch).*
 
@@ -61,6 +62,8 @@ wxt.config.ts          # WXT config, manifest and permissions
 - `storage`: save your settings and the translation cache
 - `https://web.telegram.org/*`: read and translate the chat contents
 - `https://translate.googleapis.com/*`: Google Translate
+- `https://edge.microsoft.com/*`, `https://api-edge.cognitive.microsofttranslator.com/*`:
+  Microsoft Translator (free endpoint of the Edge browser, short-lived token)
 
 No tracking, no analytics.
 
@@ -75,8 +78,11 @@ No tracking, no analytics.
 ### Was ist das?
 
 TG OnlyTranslate übersetzt Telegram Web automatisch in deine Wunschsprache.
-Aktueller Stand: Meilenstein 4. In Telegram Web A (`/a/`) und Web K (`/k/`) werden Nachrichten und
-Bildunterschriften mit Google Translate in deine Browsersprache übersetzt.
+Aktueller Stand: Meilenstein 5. In Telegram Web A (`/a/`) und Web K (`/k/`) werden Nachrichten und
+Bildunterschriften mit Google Translate, Microsoft Translator oder dem eingebauten Übersetzer des
+Browsers (nur Chrome-basiert) übersetzt. Fällt ein Dienst aus, wird automatisch der nächste in der
+Reihenfolge der Einstellungsseite genutzt. Übersetzungen werden zwischengespeichert (Einstellungsseite:
+„Cache leeren“).
 
 ### Erweiterung in Chrome laden
 

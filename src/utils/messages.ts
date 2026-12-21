@@ -20,7 +20,18 @@ export type ExtensionMessage =
   | { type: 'clear-cache' };
 
 /** Sent by the settings page to the content script of a Telegram tab. */
-export type ContentMessage = { type: 'get-chat' };
+export type ContentMessage =
+  | { type: 'get-chat' }
+  /** Asks the content script to translate plain texts with the browser's own translator. */
+  | { type: 'browser-translate'; texts: string[]; targetLanguage: string }
+  | { type: 'browser-translator-status' };
+
+export type BrowserTranslateResponse =
+  | { ok: true; results: Array<{ text: string; detectedLanguage: string }> }
+  | { ok: false; message: string };
+
+/** Whether the browser's own translator exists in a Telegram tab. */
+export type BrowserTranslatorStatusResponse = { supported: boolean };
 
 /** The chat that is currently open in a Telegram tab. */
 export type ChatInfoResponse = { chatId: string | null; chatName: string | null };

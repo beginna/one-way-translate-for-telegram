@@ -89,9 +89,9 @@
     "message": "If a service fails or is not available, the next one in this order is used.",
     "description": "optProvidersHint"
   },
-  "optProviderSoon": {
-    "message": "Follows in a later version",
-    "description": "optProviderSoon"
+  "optProviderUnavailable": {
+    "message": "Not available in this browser",
+    "description": "optProviderUnavailable"
   },
   "optMoveUp": {
     "message": "Move up",

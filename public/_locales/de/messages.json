@@ -89,9 +89,9 @@
     "message": "Fällt ein Dienst aus oder ist nicht verfügbar, wird der nächste in dieser Reihenfolge genutzt.",
     "description": "optProvidersHint"
   },
-  "optProviderSoon": {
-    "message": "Folgt in einer späteren Version",
-    "description": "optProviderSoon"
+  "optProviderUnavailable": {
+    "message": "In diesem Browser nicht verfügbar",
+    "description": "optProviderUnavailable"
   },
   "optMoveUp": {
     "message": "Nach oben",

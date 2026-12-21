@@ -1,7 +1,14 @@
+import { createBrowserCacheStore } from '@/translation/cache-store';
 import { createProviders } from '@/translation/registry';
 import { TranslationService, type DetectionResult } from '@/translation/service';
 import { languageFromBrowser } from '@/utils/languages';
-import type { ExtensionMessage, PingResponse, TranslateResponse } from '@/utils/messages';
+import type {
+  BrowserTranslateResponse,
+  ContentMessage,
+  ExtensionMessage,
+  PingResponse,
+  TranslateResponse,
+} from '@/utils/messages';
 import { getSettings } from '@/utils/settings';
 
 /**
@@ -19,18 +26,27 @@ async function detectLanguage(text: string): Promise<DetectionResult | null> {
 }
 
 export default defineBackground(() => {
-  const service = new TranslationService(createProviders(), detectLanguage);
+  // The browser's own translator only works inside a page: ask the Telegram tab.
+  const askTab = async (tabId: number, texts: string[], targetLanguage: string) => {
+    const message: ContentMessage = { type: 'browser-translate', texts, targetLanguage };
+    const response = (await browser.tabs.sendMessage(tabId, message)) as BrowserTranslateResponse | undefined;
+    if (!response) throw new Error('no answer from the tab');
+    if (!response.ok) throw new Error(response.message);
+    return response.results;
+  };
+  const service = new TranslationService(createProviders(askTab), detectLanguage, {
+    store: createBrowserCacheStore(),
+  });
 
   // A click on the toolbar button / extensions menu entry opens the settings page in a tab.
   browser.action.onClicked.addListener(() => {
     void browser.runtime.openOptionsPage();
   });
 
-  browser.runtime.onMessage.addListener((message: ExtensionMessage) => {
+  browser.runtime.onMessage.addListener((message: ExtensionMessage, sender) => {
     switch (message?.type) {
       case 'clear-cache':
-        service.clearCache();
-        return Promise.resolve({ ok: true });
+        return service.clearCache().then(() => ({ ok: true }));
       case 'ping': {
         const response: PingResponse = { ok: true, version: browser.runtime.getManifest().version };
         return Promise.resolve(response);
@@ -45,6 +61,7 @@ export default defineBackground(() => {
             targetLanguage: settings.targetLanguage || languageFromBrowser(browser.i18n.getUILanguage()),
             neverTranslate: settings.neverTranslate,
             providerOrder: settings.providers.filter((p) => p.enabled).map((p) => p.id),
+            tabId: sender.tab?.id,
           });
           return { results };
         })();

@@ -105,3 +105,54 @@ export function markupToPlainText(markup: string): string {
 export function hasLetters(text: string): boolean {
   return /\p{L}/u.test(text);
 }
+
+/**
+ * For services that only translate plain text: translates the text pieces
+ * between the tags one by one and puts the tags back in the same places.
+ * `translatePieces` gets all pieces of all texts at once (one batch).
+ */
+export async function translateTextPieces(
+  texts: readonly string[],
+  translatePieces: (pieces: string[]) => Promise<string[]>,
+): Promise<string[]> {
+  const split = texts.map((markup) => {
+    const parts: Array<{ tag: string } | { text: string; index: number }> = [];
+    let position = 0;
+    for (const match of markup.matchAll(TAG_PATTERN)) {
+      const before = markup.slice(position, match.index);
+      if (before) parts.push({ text: unescapeHtml(before), index: -1 });
+      parts.push({ tag: match[0] });
+      position = match.index + match[0].length;
+    }
+    const rest = markup.slice(position);
+    if (rest) parts.push({ text: unescapeHtml(rest), index: -1 });
+    return parts;
+  });
+
+  const pieces: string[] = [];
+  for (const parts of split) {
+    for (const part of parts) {
+      if ('text' in part && hasLetters(part.text)) {
+        part.index = pieces.length;
+        pieces.push(part.text);
+      }
+    }
+  }
+  const translated = pieces.length > 0 ? await translatePieces(pieces) : [];
+  if (translated.length !== pieces.length) throw new Error('Unexpected number of translated pieces');
+
+  return split.map((parts) =>
+    parts
+      .map((part) => {
+        if ('tag' in part) return part.tag;
+        if (part.index < 0) return escapeHtml(part.text);
+        // Keep the spaces around the piece, the service may remove them.
+        const original = part.text;
+        const result = translated[part.index]!.trim();
+        const leading = /^\s*/.exec(original)?.[0] ?? '';
+        const trailing = /\s*$/.exec(original)?.[0] ?? '';
+        return escapeHtml(leading + result + trailing);
+      })
+      .join(''),
+  );
+}
