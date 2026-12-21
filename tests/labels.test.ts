@@ -22,8 +22,8 @@ describe('names and descriptions', () => {
       </div>
       <div class="chatlist"><span class="peer-title">Other chat</span></div>`);
     const found = webKAdapter.findLabelTexts!(root).map((e) => e.className + ':' + e.textContent);
-    expect(found).toEqual(['peer-title:Name', 'peer-title:Name', 'row-title pre-wrap:Description']);
-    expect(webKAdapter.findTooltipTexts!(root).map((e) => e.textContent)).toEqual(['Name', 'Chat in list']);
+    expect(found).toEqual(['row-title pre-wrap:Description']);
+    expect(webKAdapter.findTooltipTexts!(root).map((e) => e.textContent)).toEqual(['Name', 'Chat in list', 'Name', 'Name']);
   });
 
   it('Web A: finds the chat name in the header only', () => {

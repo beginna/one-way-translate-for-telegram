@@ -22,15 +22,16 @@ export const WEB_A_SELECTORS = {
    * Chat names that stay original; the translation is the tooltip. Header: verified on
    * the real page. Chat list: from the source code of Web A, not yet verified.
    */
-  tooltipLabels: ['.MiddleHeader .ChatInfo .fullName', '#LeftColumn .Chat .fullName'].join(', '),
+  tooltipLabels: [
+    '.MiddleHeader .ChatInfo .fullName',
+    '#LeftColumn .Chat .fullName',
+    '#RightColumn .ProfileInfo .fullName',
+  ].join(', '),
   /**
    * Name and description in the info panel on the right (from the source code of
    * Web A; not yet verified on the real page).
    */
-  labels: [
-    '#RightColumn .ProfileInfo .fullName',
-    '#RightColumn .ChatExtra .multiline-item .title',
-  ].join(', '),
+  labels: ['#RightColumn .ChatExtra .multiline-item .title'].join(', '),
 } as const;
 
 /** Elements of `node` (or `node` itself) that match the selector. */

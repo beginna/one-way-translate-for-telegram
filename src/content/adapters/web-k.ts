@@ -23,13 +23,14 @@ export const WEB_K_SELECTORS = {
    * Chat names that stay original; the translation is the tooltip. Header: verified on the
    * real page. Chat list: from the source code of Web K, not yet verified.
    */
-  tooltipLabels: ['.chat-info .peer-title', '.chatlist-chat .peer-title'].join(', '),
-  /** Name and description in the info panel (verified on the real page). */
-  labels: [
+  tooltipLabels: [
+    '.chat-info .peer-title',
+    '.chatlist-chat .peer-title',
     '.profile-container .profile-name .peer-title',
     '.profile-container .sidebar-header__title .peer-title',
-    '.profile-container .row-title.pre-wrap',
   ].join(', '),
+  /** Description in the info panel (verified on the real page). */
+  labels: ['.profile-container .row-title.pre-wrap'].join(', '),
   /** Bubbles of the user's own messages. */
   ownBubble: '.bubble.is-out',
   /** Parts inside .message that are not message text. */
