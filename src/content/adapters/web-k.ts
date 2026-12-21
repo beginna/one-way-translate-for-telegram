@@ -19,9 +19,13 @@ import { chatIdFromHash, findAll } from './web-a';
 export const WEB_K_SELECTORS = {
   /** Message text and media captions. Date separators and service messages are excluded below. */
   messageText: '.bubble:not(.is-date):not(.service):not(.is-sponsored) .message',
-  /** Chat name in the header, name and description in the info panel (verified on the real page). */
+  /**
+   * Chat names that stay original; the translation is the tooltip. Header: verified on the
+   * real page. Chat list: from the source code of Web K, not yet verified.
+   */
+  tooltipLabels: ['.chat-info .peer-title', '.chatlist-chat .peer-title'].join(', '),
+  /** Name and description in the info panel (verified on the real page). */
   labels: [
-    '.chat-info .peer-title',
     '.profile-container .profile-name .peer-title',
     '.profile-container .sidebar-header__title .peer-title',
     '.profile-container .row-title.pre-wrap',
@@ -115,6 +119,9 @@ export const webKAdapter: TelegramAdapter = {
   },
   findLabelTexts(node) {
     return findAll(node, WEB_K_SELECTORS.labels);
+  },
+  findTooltipTexts(node) {
+    return findAll(node, WEB_K_SELECTORS.tooltipLabels);
   },
   isOwnMessage(textElement) {
     return Boolean(textElement.closest(WEB_K_SELECTORS.ownBubble));

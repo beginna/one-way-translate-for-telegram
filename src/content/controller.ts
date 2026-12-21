@@ -50,6 +50,8 @@ export class TranslationController {
   private readonly known = new Set<Element>();
   /** Names and descriptions (no toggle icon, the original is shown as a tooltip). */
   private readonly labels = new WeakSet<Element>();
+  /** Chat names that stay original; the translation is their tooltip. */
+  private readonly tooltipOnly = new WeakSet<Element>();
   /** Start times of recent re-translations per message (protection against endless loops). */
   private readonly retranslations = new WeakMap<Element, number[]>();
   private readonly queue = new Set<Element>();
@@ -105,9 +107,11 @@ export class TranslationController {
       this.known.add(textElement);
       this.intersection.observe(textElement);
     }
-    for (const label of this.adapter.findLabelTexts?.(node) ?? []) {
+    const tooltipTexts = this.adapter.findTooltipTexts?.(node) ?? [];
+    for (const label of [...(this.adapter.findLabelTexts?.(node) ?? []), ...tooltipTexts]) {
       if (this.observed.has(label) || label.closest(OWN_UI_SELECTOR)) continue;
       this.labels.add(label);
+      if (tooltipTexts.includes(label)) this.tooltipOnly.add(label);
       this.observed.add(label);
       this.known.add(label);
       this.intersection.observe(label);
@@ -351,6 +355,16 @@ export class TranslationController {
     state.status = 'translated';
     this.show(element, state, 'translated');
 
+    if (this.tooltipOnly.has(element)) {
+      // Chat names: keep the original, the translation appears as a tooltip.
+      const translatedText = element.textContent?.trim() ?? '';
+      this.show(element, state, 'original');
+      if (translatedText && translatedText !== originalText && !(element as HTMLElement).title) {
+        (element as HTMLElement).title = translatedText;
+        state.tooltip = translatedText;
+      }
+      return;
+    }
     if (this.labels.has(element)) {
       // Names and descriptions: the original text appears when the mouse rests on them.
       if (originalText && !(element as HTMLElement).title) {

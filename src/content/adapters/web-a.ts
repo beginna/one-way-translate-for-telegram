@@ -19,11 +19,15 @@ export const WEB_A_SELECTORS = {
   /** Name in the header above the messages. */
   chatName: '.MiddleHeader .chat-info-wrapper .title',
   /**
-   * Chat name in the header (verified) and name and description in the info panel
-   * on the right (from the source code of Web A; not yet verified on the real page).
+   * Chat names that stay original; the translation is the tooltip. Header: verified on
+   * the real page. Chat list: from the source code of Web A, not yet verified.
+   */
+  tooltipLabels: ['.MiddleHeader .ChatInfo .fullName', '#LeftColumn .Chat .fullName'].join(', '),
+  /**
+   * Name and description in the info panel on the right (from the source code of
+   * Web A; not yet verified on the real page).
    */
   labels: [
-    '.MiddleHeader .ChatInfo .fullName',
     '#RightColumn .ProfileInfo .fullName',
     '#RightColumn .ChatExtra .multiline-item .title',
   ].join(', '),
@@ -61,6 +65,9 @@ export const webAAdapter: TelegramAdapter = {
   },
   findLabelTexts(node) {
     return findAll(node, WEB_A_SELECTORS.labels);
+  },
+  findTooltipTexts(node) {
+    return findAll(node, WEB_A_SELECTORS.tooltipLabels);
   },
   isOwnMessage(textElement) {
     return Boolean(textElement.closest(WEB_A_SELECTORS.message)?.classList.contains(WEB_A_SELECTORS.ownMessageClass));

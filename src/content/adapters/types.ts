@@ -15,6 +15,11 @@ export interface TelegramAdapter {
    * as a tooltip when the mouse rests on them.
    */
   findLabelTexts?(node: Element): Element[];
+  /**
+   * Chat names in the header and in the chat list: the original name stays,
+   * the translation appears as a tooltip when the mouse rests on it.
+   */
+  findTooltipTexts?(node: Element): Element[];
   /** True for messages the user sent (not translated in version 1). */
   isOwnMessage(textElement: Element): boolean;
   /** Decides how each element inside a message text is treated. */
