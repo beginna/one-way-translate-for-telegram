@@ -28,7 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   neverTranslate: [],
   providers: [
     { id: 'google', enabled: true },
-    { id: 'microsoft', enabled: true },
+    { id: 'microsoft', enabled: false },
     { id: 'browser', enabled: true },
   ],
   disabledChats: [],
