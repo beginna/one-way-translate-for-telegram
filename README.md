@@ -20,10 +20,9 @@ translated on its own, so chats that mix several languages work too.
 - Channel and chat names in the header, the chat list and the info panel stay
   original; the translation appears as a tooltip. Channel descriptions are
   translated (original as tooltip).
-- Free translation services without an API key: Google Translate, the browser's
-  built-in on-device Translator API (Chrome-based browsers) and Microsoft
-  Translator (off by default, see "Known limitations"). If a service fails, the
-  next one is used. Requests are batched, a service is paused after errors, and
+- Free translation services without an API key: Google Translate and the browser's
+  built-in on-device Translator API (Chrome-based browsers). If a service fails,
+  the next one is used. Requests are batched, a service is paused after errors, and
   translations are cached persistently.
 - Settings page (opens in a tab): on/off, target language, "translate this chat",
   "never translate" languages, order of the services, clear cache. English and
@@ -46,16 +45,11 @@ translated on its own, so chats that mix several languages work too.
 - `storage`: settings and translation cache
 - `https://web.telegram.org/*`: read and translate the chat contents
 - `https://translate.googleapis.com/*`: Google Translate
-- `https://edge.microsoft.com/*`, `https://api-edge.cognitive.microsofttranslator.com/*`:
-  Microsoft Translator (free endpoint of the Edge browser, short-lived token)
 
 No other permissions.
 
 ## Known limitations
 
-- Microsoft Translator uses the free endpoint of the Edge browser. At the time of
-  writing its token address returns "404", so the service does not work and is
-  off by default.
 - The browser's own translator is not available in Firefox. In Chrome the browser
   has to download the language models once.
 - Telegram changes its web pages from time to time. All page-specific selectors

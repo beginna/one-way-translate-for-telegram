@@ -15,9 +15,6 @@ export default defineConfig({
       'https://web.telegram.org/*',
       // Google Translate (free gtx endpoint)
       'https://translate.googleapis.com/*',
-      // Microsoft Translator (free endpoint of the Edge browser)
-      'https://edge.microsoft.com/*',
-      'https://api-edge.cognitive.microsofttranslator.com/*',
     ],
     action: {
       default_title: '__MSG_extName__',

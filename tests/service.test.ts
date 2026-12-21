@@ -9,7 +9,7 @@ function fakeProvider(id: ProviderId, impl: TranslationProvider['translate']): T
 
 const upper = fakeProvider('google', async (texts) => texts.map((t) => ({ text: t.toUpperCase(), detectedLanguage: 'en' })));
 const noDetection: LanguageDetector = async () => null;
-const settings = { targetLanguage: 'de', neverTranslate: [], providerOrder: ['google', 'microsoft'] as ProviderId[] };
+const settings = { targetLanguage: 'de', neverTranslate: [], providerOrder: ['google', 'browser'] as ProviderId[] };
 
 describe('TranslationService', () => {
   it('translates and caches', async () => {
@@ -51,11 +51,11 @@ describe('TranslationService', () => {
     const failing = fakeProvider('google', async () => {
       throw new ProviderError('rate-limit', 'too many requests');
     });
-    const backup = fakeProvider('microsoft', async (texts) => texts.map((t) => ({ text: `ms:${t}` })));
+    const backup = fakeProvider('browser', async (texts) => texts.map((t) => ({ text: `ms:${t}` })));
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const service = new TranslationService(new Map([['google', failing], ['microsoft', backup]]), noDetection);
+    const service = new TranslationService(new Map([['google', failing], ['browser', backup]]), noDetection);
     expect(await service.translateBatch([{ markup: 'hello' }], settings)).toEqual([
-      { status: 'translated', markup: 'ms:hello', detectedLanguage: undefined, provider: 'microsoft' },
+      { status: 'translated', markup: 'ms:hello', detectedLanguage: undefined, provider: 'browser' },
     ]);
   });
 
@@ -78,13 +78,13 @@ describe('TranslationService: pauses and persistent cache', () => {
     const failing = fakeProvider('google', async () => {
       throw new ProviderError('rate-limit', 'too many requests', 20_000);
     });
-    const backup = fakeProvider('microsoft', async (texts) => texts.map((t) => ({ text: `ms:${t}` })));
-    const service = new TranslationService(new Map<ProviderId, TranslationProvider>([['google', failing], ['microsoft', backup]]), noDetection, {
+    const backup = fakeProvider('browser', async (texts) => texts.map((t) => ({ text: `ms:${t}` })));
+    const service = new TranslationService(new Map<ProviderId, TranslationProvider>([['google', failing], ['browser', backup]]), noDetection, {
       ...quick,
       now: () => time,
     });
     const first = await service.translateBatch([{ markup: 'one' }], settings);
-    expect(first[0]).toMatchObject({ status: 'translated', provider: 'microsoft' });
+    expect(first[0]).toMatchObject({ status: 'translated', provider: 'browser' });
     await service.translateBatch([{ markup: 'two' }], settings);
     expect(failing.translate).toHaveBeenCalledTimes(1); // paused: not asked again
     time += 21_000;

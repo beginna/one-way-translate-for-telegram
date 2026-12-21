@@ -9,12 +9,10 @@ import { getSettings, settingsItem, type ProviderId, type Settings } from '@/uti
  */
 const AVAILABLE_PROVIDERS: ReadonlySet<ProviderId> = new Set<ProviderId>([
   'google',
-  'microsoft',
   ...('Translator' in globalThis && 'LanguageDetector' in globalThis ? (['browser'] as const) : []),
 ]);
 const PROVIDER_NAMES: Record<ProviderId, string> = {
   google: 'Google Translate',
-  microsoft: 'Microsoft Translator',
   browser: 'Browser',
 };
 
