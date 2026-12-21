@@ -1,0 +1,34 @@
+/* Toggle icon next to translated messages (Telegram Web A). */
+.message-content:has(> .tgot-toggle) {
+  position: relative;
+}
+
+.tgot-toggle {
+  position: absolute;
+  top: 0.25rem;
+  right: -1.75rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  color: var(--color-text-secondary, #707579);
+  background: var(--color-background, #fff);
+  opacity: 0.55;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s ease;
+}
+
+.tgot-toggle:hover,
+.tgot-toggle:focus-visible {
+  opacity: 1;
+  outline: none;
+}
+
+.tgot-toggle[data-showing='original'] {
+  color: var(--color-primary, #3390ec);
+  opacity: 0.9;
+}

@@ -1,0 +1,54 @@
+import type { NodeRole } from '../dom-text';
+import { classifyCommon } from './classify';
+import type { TelegramAdapter } from './types';
+
+/**
+ * Adapter for Telegram Web A (https://web.telegram.org/a/).
+ * All CSS selectors for this client are collected here.
+ */
+export const WEB_A_SELECTORS = {
+  /** One message bubble. Own messages also have the class "own". */
+  message: '.Message',
+  ownMessageClass: 'own',
+  /** Message text and media captions (direct child, so link previews and replies are excluded). */
+  messageText: '.Message .message-content .content-inner > .text-content',
+  /** Parts inside the text element that are not message text. */
+  notText: '.MessageMeta, .Reactions, .reactions-container, .text-loading, .translation-animation',
+  /** Bubble that hosts the toggle icon. */
+  toggleHost: '.message-content',
+} as const;
+
+function classify(element: Element, depth: number): NodeRole {
+  if (element.matches(WEB_A_SELECTORS.notText)) return 'skip';
+  const common = classifyCommon(element);
+  if (common) return common;
+  // Direct DIV children of the text element are extras like fact checks.
+  if (depth === 0 && element.tagName === 'DIV') return 'skip';
+  return 'wrapper';
+}
+
+/** Chat id from the URL: "#-1001234567", "#-1001234567_42" (thread), "#@username". */
+export function chatIdFromHash(hash: string): string | null {
+  const value = decodeURIComponent(hash.replace(/^#/, '')).split('?')[0] ?? '';
+  const id = value.split('_')[0] ?? '';
+  return id || null;
+}
+
+export const webAAdapter: TelegramAdapter = {
+  client: 'a',
+  findMessageTexts(node) {
+    const found = Array.from(node.querySelectorAll(WEB_A_SELECTORS.messageText));
+    if (node.matches(WEB_A_SELECTORS.messageText)) found.unshift(node);
+    return found;
+  },
+  isOwnMessage(textElement) {
+    return Boolean(textElement.closest(WEB_A_SELECTORS.message)?.classList.contains(WEB_A_SELECTORS.ownMessageClass));
+  },
+  classify,
+  getToggleHost(textElement) {
+    return textElement.closest(WEB_A_SELECTORS.toggleHost);
+  },
+  getCurrentChatId() {
+    return chatIdFromHash(location.hash);
+  },
+};

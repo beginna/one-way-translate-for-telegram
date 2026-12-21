@@ -2,7 +2,7 @@
   "name": "tg-onlytranslate",
   "description": "Automatically translates Telegram Web messages into your preferred language.",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -17,6 +17,7 @@
     "postinstall": "wxt prepare"
   },
   "devDependencies": {
+    "happy-dom": "^21.0.4",
     "typescript": "~5.9.3",
     "vitest": "^4.1.12",
     "wxt": "^0.21.5"

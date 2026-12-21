@@ -11,8 +11,11 @@ export default defineConfig({
     default_locale: 'en',
     // Minimal permissions: settings/cache storage only.
     permissions: ['storage'],
-    // Telegram Web. Translation service hosts are added in later milestones.
-    host_permissions: ['https://web.telegram.org/*'],
+    host_permissions: [
+      'https://web.telegram.org/*',
+      // Google Translate (free gtx endpoint)
+      'https://translate.googleapis.com/*',
+    ],
     action: {
       default_title: '__MSG_extName__',
     },

@@ -15,7 +15,18 @@
     "message": "Version $VERSION$",
     "description": "Shows the extension version in the popup.",
     "placeholders": {
-      "version": { "content": "$1", "example": "0.1.0" }
+      "version": {
+        "content": "$1",
+        "example": "0.1.0"
+      }
     }
+  },
+  "toggleShowOriginal": {
+    "message": "Original anzeigen",
+    "description": "Tooltip of the toggle icon while the translation is shown."
+  },
+  "toggleShowTranslation": {
+    "message": "Übersetzung anzeigen",
+    "description": "Tooltip of the toggle icon while the original is shown."
   }
 }

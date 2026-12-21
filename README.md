@@ -5,8 +5,9 @@ A browser extension for **Chrome** and **Firefox** that automatically translates
 media captions, channel names and channel descriptions. Every message is
 translated on its own, so chats that mix several languages work too.
 
-> **Status:** early development (milestone 1 of 7: project setup). The extension
-> loads, but does not translate yet.
+> **Status:** early development (milestone 2 of 7). Messages and captions in
+> Telegram Web A (`/a/`) are translated with Google Translate. Web K, the
+> settings popup and more providers follow.
 
 *Deutsche Anleitung weiter unten: [Auf Deutsch](#auf-deutsch).*
 
@@ -43,7 +44,10 @@ src/
     background.ts      # background script: talks to translation services
     content.ts         # content script: runs inside web.telegram.org
     popup/             # settings popup (toolbar button)
-  utils/               # shared helpers (later: adapters, providers, cache)
+  content/             # finding messages, replacing text, toggle icon
+    adapters/          # CSS selectors per Telegram client (web-a.ts, …)
+  translation/         # translation service, cache, providers (google.ts, …)
+  utils/               # settings, language codes, message types
 public/
   _locales/en|de/      # UI texts (English default, German)
   icon/                # extension icons
@@ -55,6 +59,7 @@ wxt.config.ts          # WXT config, manifest and permissions
 
 - `storage`: save your settings and the translation cache
 - `https://web.telegram.org/*`: read and translate the chat contents
+- `https://translate.googleapis.com/*`: Google Translate
 
 No tracking, no analytics.
 
@@ -69,8 +74,8 @@ No tracking, no analytics.
 ### Was ist das?
 
 TG Onlytranslate übersetzt Telegram Web automatisch in deine Wunschsprache.
-Der aktuelle Stand ist Meilenstein 1: Die Erweiterung lässt sich laden, übersetzt
-aber noch nichts.
+Aktueller Stand: Meilenstein 2. In Telegram Web A (`/a/`) werden Nachrichten und
+Bildunterschriften mit Google Translate in deine Browsersprache übersetzt.
 
 ### Erweiterung in Chrome laden
 
@@ -95,8 +100,11 @@ aber noch nichts.
 
 ### Testen, ob es läuft
 
-1. `https://web.telegram.org/a/` öffnen und anmelden.
-2. Entwicklertools öffnen (**F12**) → Reiter **Konsole**.
-3. Dort steht: `[TG Onlytranslate] active (client: a, version 0.1.0)`.
-4. Das Symbol der Erweiterung in der Symbolleiste anklicken: Das Popup zeigt
-   Name und Version (auf Deutsch, wenn dein Browser auf Deutsch steht).
+1. `https://web.telegram.org/a/` öffnen und einen Kanal in einer anderen
+   Sprache öffnen.
+2. Fremdsprachige Nachrichten erscheinen nach kurzer Zeit übersetzt. Rechts
+   neben der Nachricht ist ein kleines Übersetzungs-Symbol: Klick darauf zeigt
+   das Original, nochmal klicken wieder die Übersetzung.
+3. Nachrichten in deiner Sprache und deine eigenen Nachrichten bleiben unverändert.
+4. Bei Problemen: **F12** → Reiter **Konsole**, dort stehen Meldungen mit
+   `[TG Onlytranslate]`.

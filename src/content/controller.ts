@@ -1,0 +1,339 @@
+import { escapeHtml, hasLetters, parseMarkup } from '@/translation/markup';
+import type { TranslateItem, TranslateItemResult, TranslateResponse } from '@/utils/messages';
+import { getSettings, settingsItem, type Settings } from '@/utils/settings';
+import type { TelegramAdapter } from './adapters/types';
+import { OWN_UI_SELECTOR } from './adapters/classify';
+import { planTranslation, serializeText, type ApplyPlan, type SerializedText } from './dom-text';
+import { createToggle, updateToggle, type ShowMode } from './toggle';
+
+/** One translated text node: its original and translated value. */
+interface TextEntry {
+  node: Text;
+  original: string;
+  translated: string;
+}
+
+interface MessageState {
+  status: 'pending' | 'translated' | 'skipped' | 'error';
+  /** Markup when the text was read; used to notice changes. */
+  snapshot: string;
+  showing: ShowMode;
+  entries: TextEntry[];
+  toggle?: HTMLElement;
+}
+
+const BATCH_SIZE = 15;
+const FLUSH_DELAY_MS = 120;
+const ERROR_RETRY_MS = 30_000;
+
+/**
+ * Finds message texts on the page, translates the visible ones and keeps
+ * them translated when Telegram changes the page.
+ */
+export class TranslationController {
+  private readonly states = new WeakMap<Element, MessageState>();
+  /** Elements that currently have a state (to reset everything on settings changes). */
+  private readonly active = new Set<Element>();
+  private readonly observed = new WeakSet<Element>();
+  private readonly queue = new Set<Element>();
+  private flushTimer: ReturnType<typeof setTimeout> | undefined;
+  private inFlight = false;
+  private settings: Settings | undefined;
+
+  private readonly intersection = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) this.enqueue(entry.target);
+      }
+    },
+    { rootMargin: '300px 0px' },
+  );
+
+  private readonly mutations = new MutationObserver((records) => this.onMutations(records));
+
+  constructor(private readonly adapter: TelegramAdapter) {}
+
+  async start(): Promise<void> {
+    this.settings = await getSettings();
+    settingsItem.watch(async () => {
+      this.settings = await getSettings();
+      this.resetAll();
+    });
+    this.scan(document.body);
+    this.mutations.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  private isActiveForCurrentChat(): boolean {
+    if (!this.settings?.enabled) return false;
+    const chatId = this.adapter.getCurrentChatId();
+    return !chatId || !this.settings.disabledChats.includes(chatId);
+  }
+
+  // ---- Finding messages -------------------------------------------------
+
+  private scan(node: Element): void {
+    for (const textElement of this.adapter.findMessageTexts(node)) {
+      if (this.observed.has(textElement)) continue;
+      if (this.adapter.isOwnMessage(textElement)) continue;
+      this.observed.add(textElement);
+      this.intersection.observe(textElement);
+    }
+  }
+
+  private onMutations(records: MutationRecord[]): void {
+    const changedTexts = new Set<Element>();
+    for (const record of records) {
+      const target = record.target instanceof Element ? record.target : record.target.parentElement;
+      if (!target || target.closest(OWN_UI_SELECTOR)) continue;
+      if (record.type === 'childList') {
+        for (const added of Array.from(record.addedNodes)) {
+          if (added instanceof Element && !added.matches(OWN_UI_SELECTOR)) this.scan(added);
+        }
+      }
+      const owner = this.findOwningText(target);
+      if (owner) changedTexts.add(owner);
+    }
+    for (const textElement of changedTexts) this.checkStillValid(textElement);
+  }
+
+  /** The message text element that contains `element`, if it has a state. */
+  private findOwningText(element: Element): Element | null {
+    let current: Element | null = element;
+    for (let depth = 0; current && depth < 12; depth++) {
+      if (this.states.has(current)) return current;
+      current = current.parentElement;
+    }
+    return null;
+  }
+
+  /** If Telegram changed a message (edit, re-render), translate it again. */
+  private checkStillValid(textElement: Element): void {
+    const state = this.states.get(textElement);
+    if (!state || state.status === 'pending') return;
+    if (state.status === 'translated') {
+      const expectedNodes = new Set(state.entries.map((entry) => entry.node));
+      const intact =
+        state.entries.every(
+          (entry) =>
+            textElement.contains(entry.node) &&
+            entry.node.data === (state.showing === 'translated' ? entry.translated : entry.original),
+        ) && serializeText(textElement, this.adapter.classify).textNodes.every((node) => expectedNodes.has(node));
+      if (intact) return;
+    } else if (serializeText(textElement, this.adapter.classify).markup === state.snapshot) {
+      return;
+    }
+    this.reset(textElement);
+    this.revisit(textElement);
+  }
+
+  private revisit(textElement: Element): void {
+    if (!textElement.isConnected) return;
+    // Observing again makes the IntersectionObserver report the current visibility.
+    this.intersection.unobserve(textElement);
+    this.intersection.observe(textElement);
+  }
+
+  // ---- Queue ------------------------------------------------------------
+
+  private enqueue(textElement: Element): void {
+    if (this.states.has(textElement) || !this.isActiveForCurrentChat()) return;
+    this.queue.add(textElement);
+    this.scheduleFlush();
+  }
+
+  private scheduleFlush(): void {
+    if (this.flushTimer !== undefined || this.inFlight) return;
+    this.flushTimer = setTimeout(() => {
+      this.flushTimer = undefined;
+      void this.flush();
+    }, FLUSH_DELAY_MS);
+  }
+
+  private async flush(): Promise<void> {
+    if (this.inFlight) return;
+    const batch: Array<{ element: Element; serialized: SerializedText }> = [];
+    for (const element of this.queue) {
+      this.queue.delete(element);
+      if (!element.isConnected || this.states.has(element)) continue;
+      const serialized = serializeText(element, this.adapter.classify);
+      const hasText = serialized.textNodes.some((node) => hasLetters(node.data));
+      this.setState(element, {
+        status: hasText ? 'pending' : 'skipped',
+        snapshot: serialized.markup,
+        showing: 'original',
+        entries: [],
+      });
+      if (hasText) batch.push({ element, serialized });
+      if (batch.length >= BATCH_SIZE) break;
+    }
+    if (batch.length === 0) return;
+
+    this.inFlight = true;
+    try {
+      const results = await this.requestTranslations(batch.map(({ serialized }) => ({ markup: serialized.markup })));
+      for (let i = 0; i < batch.length; i++) {
+        await this.handleResult(batch[i]!.element, batch[i]!.serialized, results[i]);
+      }
+    } catch (error) {
+      console.warn('[TG Onlytranslate] translation request failed', error);
+      for (const { element } of batch) this.markError(element);
+    } finally {
+      this.inFlight = false;
+      if (this.queue.size > 0) this.scheduleFlush();
+    }
+  }
+
+  private async requestTranslations(items: TranslateItem[]): Promise<TranslateItemResult[]> {
+    const response = (await browser.runtime.sendMessage({ type: 'translate', items })) as TranslateResponse | undefined;
+    if (!response?.results || response.results.length !== items.length) {
+      throw new Error('Invalid response from background script');
+    }
+    return response.results;
+  }
+
+  // ---- Applying translations ---------------------------------------------
+
+  private async handleResult(
+    element: Element,
+    serialized: SerializedText,
+    result: TranslateItemResult | undefined,
+  ): Promise<void> {
+    const state = this.states.get(element);
+    if (!state || state.status !== 'pending') return;
+
+    // The message changed while we were waiting: start over.
+    if (!element.isConnected || serializeText(element, this.adapter.classify).markup !== serialized.markup) {
+      this.reset(element);
+      this.revisit(element);
+      return;
+    }
+
+    if (!result || result.status === 'error') {
+      if (result) console.warn('[TG Onlytranslate]', result.message);
+      this.markError(element);
+      return;
+    }
+    if (result.status === 'skipped') {
+      state.status = 'skipped';
+      element.setAttribute('data-tgot-state', 'skipped');
+      return;
+    }
+
+    const parsed = parseMarkup(result.markup);
+    const plan = parsed ? planTranslation(serialized, parsed) : null;
+    if (plan) {
+      this.applyPlan(element, state, plan);
+      return;
+    }
+    // The service changed the structure: translate each text part on its own.
+    await this.translateNodesSeparately(element, state, serialized);
+  }
+
+  private async translateNodesSeparately(element: Element, state: MessageState, serialized: SerializedText) {
+    const nodes = serialized.textNodes.filter((node) => hasLetters(node.data));
+    try {
+      const results = await this.requestTranslations(nodes.map((node) => ({ markup: escapeHtml(node.data) })));
+      const plan: ApplyPlan = { values: new Map(), inserts: [] };
+      results.forEach((result, index) => {
+        if (result.status !== 'translated') return;
+        const parsed = parseMarkup(result.markup);
+        const text = parsed?.every((part) => typeof part === 'string') ? parsed.join('') : null;
+        const node = nodes[index]!;
+        if (text) plan.values.set(node, keepSpaces(node.data, text));
+      });
+      if (!element.isConnected || state !== this.states.get(element)) return;
+      if (plan.values.size === 0) {
+        state.status = 'skipped';
+        return;
+      }
+      this.applyPlan(element, state, plan);
+    } catch (error) {
+      console.warn('[TG Onlytranslate] fallback translation failed', error);
+      this.markError(element);
+    }
+  }
+
+  private applyPlan(element: Element, state: MessageState, plan: ApplyPlan): void {
+    const entries: TextEntry[] = [];
+    for (const [node, translated] of plan.values) {
+      entries.push({ node, original: node.data, translated });
+    }
+    for (const insert of plan.inserts) {
+      const node = document.createTextNode('');
+      insert.parent.insertBefore(node, insert.before);
+      entries.push({ node, original: '', translated: insert.text });
+    }
+    state.entries = entries;
+    state.status = 'translated';
+    this.show(element, state, 'translated');
+
+    const host = this.adapter.getToggleHost(element);
+    if (host) {
+      const toggle = createToggle(() => {
+        this.show(element, state, state.showing === 'translated' ? 'original' : 'translated');
+      });
+      host.appendChild(toggle);
+      state.toggle = toggle;
+      updateToggle(toggle, state.showing);
+    }
+  }
+
+  private show(element: Element, state: MessageState, mode: ShowMode): void {
+    state.showing = mode;
+    for (const entry of state.entries) {
+      const value = mode === 'translated' ? entry.translated : entry.original;
+      if (entry.node.data !== value) entry.node.data = value;
+    }
+    element.setAttribute('data-tgot-state', mode);
+    if (state.toggle) updateToggle(state.toggle, mode);
+  }
+
+  private markError(element: Element): void {
+    const state = this.states.get(element);
+    if (!state) return;
+    state.status = 'error';
+    setTimeout(() => {
+      if (this.states.get(element) === state) {
+        this.reset(element);
+        this.revisit(element);
+      }
+    }, ERROR_RETRY_MS);
+  }
+
+  // ---- Reset ----------------------------------------------------------------
+
+  private setState(element: Element, state: MessageState): void {
+    this.states.set(element, state);
+    this.active.add(element);
+  }
+
+  /** Restores the original text and forgets the state of one message. */
+  private reset(element: Element): void {
+    const state = this.states.get(element);
+    if (state) {
+      for (const entry of state.entries) {
+        // Only restore nodes that still show our translation.
+        if (entry.node.isConnected && entry.node.data === entry.translated) entry.node.data = entry.original;
+      }
+      state.toggle?.remove();
+    }
+    this.states.delete(element);
+    this.active.delete(element);
+    element.removeAttribute('data-tgot-state');
+  }
+
+  /** Called when settings change: undo everything and translate again. */
+  private resetAll(): void {
+    this.queue.clear();
+    for (const element of Array.from(this.active)) {
+      this.reset(element);
+      this.revisit(element);
+    }
+  }
+}
+
+function keepSpaces(original: string, translated: string): string {
+  const leading = /^\s*/.exec(original)?.[0] ?? '';
+  const trailing = /\s*$/.exec(original)?.[0] ?? '';
+  return leading + translated.trim() + trailing;
+}
