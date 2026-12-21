@@ -26,6 +26,8 @@ interface MessageState {
    */
   knownNodes: Set<Text>;
   toggle?: HTMLElement;
+  /** For names and descriptions: the tooltip we set (shows the original text). */
+  tooltip?: string;
 }
 
 const BATCH_SIZE = 15;
@@ -46,6 +48,8 @@ export class TranslationController {
   private readonly observed = new WeakSet<Element>();
   /** All message texts found so far, so that a settings change can re-check every one of them. */
   private readonly known = new Set<Element>();
+  /** Names and descriptions (no toggle icon, the original is shown as a tooltip). */
+  private readonly labels = new WeakSet<Element>();
   /** Start times of recent re-translations per message (protection against endless loops). */
   private readonly retranslations = new WeakMap<Element, number[]>();
   private readonly queue = new Set<Element>();
@@ -100,6 +104,13 @@ export class TranslationController {
       this.observed.add(textElement);
       this.known.add(textElement);
       this.intersection.observe(textElement);
+    }
+    for (const label of this.adapter.findLabelTexts?.(node) ?? []) {
+      if (this.observed.has(label) || label.closest(OWN_UI_SELECTOR)) continue;
+      this.labels.add(label);
+      this.observed.add(label);
+      this.known.add(label);
+      this.intersection.observe(label);
     }
   }
 
@@ -325,6 +336,7 @@ export class TranslationController {
   }
 
   private applyPlan(element: Element, state: MessageState, plan: ApplyPlan): void {
+    const originalText = element.textContent?.trim() ?? '';
     const entries: TextEntry[] = [];
     for (const [node, translated] of plan.values) {
       entries.push({ node, original: node.data, translated });
@@ -339,6 +351,14 @@ export class TranslationController {
     state.status = 'translated';
     this.show(element, state, 'translated');
 
+    if (this.labels.has(element)) {
+      // Names and descriptions: the original text appears when the mouse rests on them.
+      if (originalText && !(element as HTMLElement).title) {
+        (element as HTMLElement).title = originalText;
+        state.tooltip = originalText;
+      }
+      return;
+    }
     const host = this.adapter.getToggleHost(element);
     if (host) {
       const toggle = createToggle(() => {
@@ -399,6 +419,9 @@ export class TranslationController {
           }
         }
       }
+    }
+    if (state?.tooltip !== undefined && (element as HTMLElement).title === state.tooltip) {
+      element.removeAttribute('title');
     }
     this.states.delete(element);
     this.active.delete(element);

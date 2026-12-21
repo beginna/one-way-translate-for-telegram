@@ -9,6 +9,12 @@ export interface TelegramAdapter {
   readonly client: TelegramClient;
   /** Finds message text elements in (or equal to) `node`. */
   findMessageTexts(node: Element): Element[];
+  /**
+   * Finds short texts outside of messages that are translated too: channel and
+   * chat names and descriptions. They get no toggle; the original text is shown
+   * as a tooltip when the mouse rests on them.
+   */
+  findLabelTexts?(node: Element): Element[];
   /** True for messages the user sent (not translated in version 1). */
   isOwnMessage(textElement: Element): boolean;
   /** Decides how each element inside a message text is treated. */

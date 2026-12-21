@@ -1,7 +1,7 @@
 import type { NodeRole } from '../dom-text';
 import { OWN_UI_SELECTOR, ATOMIC_TAGS } from './classify';
 import type { TelegramAdapter } from './types';
-import { chatIdFromHash } from './web-a';
+import { chatIdFromHash, findAll } from './web-a';
 
 /**
  * Adapter for Telegram Web K (https://web.telegram.org/k/).
@@ -19,6 +19,13 @@ import { chatIdFromHash } from './web-a';
 export const WEB_K_SELECTORS = {
   /** Message text and media captions. Date separators and service messages are excluded below. */
   messageText: '.bubble:not(.is-date):not(.service):not(.is-sponsored) .message',
+  /** Chat name in the header, name and description in the info panel (verified on the real page). */
+  labels: [
+    '.chat-info .peer-title',
+    '.profile-container .profile-name .peer-title',
+    '.profile-container .sidebar-header__title .peer-title',
+    '.profile-container .row-title.pre-wrap',
+  ].join(', '),
   /** Bubbles of the user's own messages. */
   ownBubble: '.bubble.is-out',
   /** Parts inside .message that are not message text. */
@@ -105,6 +112,9 @@ export const webKAdapter: TelegramAdapter = {
     const found = Array.from(node.querySelectorAll(WEB_K_SELECTORS.messageText));
     if (node.matches(WEB_K_SELECTORS.messageText)) found.unshift(node);
     return found;
+  },
+  findLabelTexts(node) {
+    return findAll(node, WEB_K_SELECTORS.labels);
   },
   isOwnMessage(textElement) {
     return Boolean(textElement.closest(WEB_K_SELECTORS.ownBubble));

@@ -18,7 +18,23 @@ export const WEB_A_SELECTORS = {
   toggleHost: '.message-content',
   /** Name in the header above the messages. */
   chatName: '.MiddleHeader .chat-info-wrapper .title',
+  /**
+   * Chat name in the header (verified) and name and description in the info panel
+   * on the right (from the source code of Web A; not yet verified on the real page).
+   */
+  labels: [
+    '.MiddleHeader .ChatInfo .fullName',
+    '#RightColumn .ProfileInfo .fullName',
+    '#RightColumn .ChatExtra .multiline-item .title',
+  ].join(', '),
 } as const;
+
+/** Elements of `node` (or `node` itself) that match the selector. */
+export function findAll(node: Element, selector: string): Element[] {
+  const found = Array.from(node.querySelectorAll(selector));
+  if (node.matches(selector)) found.unshift(node);
+  return found;
+}
 
 function classify(element: Element, depth: number): NodeRole {
   if (element.matches(WEB_A_SELECTORS.notText)) return 'skip';
@@ -42,6 +58,9 @@ export const webAAdapter: TelegramAdapter = {
     const found = Array.from(node.querySelectorAll(WEB_A_SELECTORS.messageText));
     if (node.matches(WEB_A_SELECTORS.messageText)) found.unshift(node);
     return found;
+  },
+  findLabelTexts(node) {
+    return findAll(node, WEB_A_SELECTORS.labels);
   },
   isOwnMessage(textElement) {
     return Boolean(textElement.closest(WEB_A_SELECTORS.message)?.classList.contains(WEB_A_SELECTORS.ownMessageClass));
