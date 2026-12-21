@@ -14,7 +14,9 @@ export type NodeRole =
   /** Kept as it is, never translated (mention, hashtag, emoji, line break, code…). */
   | 'atomic'
   /** Formatting around text (bold, italic, link text…): its content is translated. */
-  | 'wrapper';
+  | 'wrapper'
+  /** Only a container without meaning (e.g. a plain wrapper div): its content counts as if it were in the parent. */
+  | 'transparent';
 
 export type ClassifyElement = (element: Element, depth: number) => NodeRole;
 
@@ -43,6 +45,7 @@ export function serializeText(root: Element, classify: ClassifyElement): Seriali
         const element = child as Element;
         const role = classify(element, depth);
         if (role === 'atomic') segments.push({ kind: 'atomic', id: nextId++, element });
+        else if (role === 'transparent') segments.push(...walk(element, depth + 1));
         else if (role === 'wrapper') {
           const id = nextId++;
           segments.push({ kind: 'wrapper', id, element, children: walk(element, depth + 1) });

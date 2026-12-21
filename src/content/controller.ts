@@ -355,7 +355,9 @@ export class TranslationController {
 /** Places the toggle at the height of the first line of the message text (below photos/videos). */
 function positionToggle(host: Element, text: Element, toggle: HTMLElement): void {
   if (!toggle.isConnected || !text.isConnected) return;
-  const offset = text.getBoundingClientRect().top - host.getBoundingClientRect().top;
+  // The toggle is positioned relative to its nearest positioned ancestor.
+  const reference = toggle.offsetParent ?? host;
+  const offset = text.getBoundingClientRect().top - reference.getBoundingClientRect().top;
   toggle.style.top = `${Math.max(0, Math.round(offset))}px`;
 }
 

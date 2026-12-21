@@ -1,5 +1,6 @@
 import './style.css';
 import { webAAdapter } from '@/content/adapters/web-a';
+import { webKAdapter } from '@/content/adapters/web-k';
 import type { TelegramAdapter } from '@/content/adapters/types';
 import { TranslationController } from '@/content/controller';
 import { detectTelegramClient, type TelegramClient } from '@/utils/telegram-client';
@@ -11,7 +12,7 @@ import { detectTelegramClient, type TelegramClient } from '@/utils/telegram-clie
  */
 const ADAPTERS: Partial<Record<TelegramClient, TelegramAdapter>> = {
   a: webAAdapter,
-  // k: webKAdapter, (milestone 3)
+  k: webKAdapter,
 };
 
 export default defineContentScript({

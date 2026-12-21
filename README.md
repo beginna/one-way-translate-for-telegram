@@ -5,9 +5,9 @@ A browser extension for **Chrome** and **Firefox** that automatically translates
 media captions, channel names and channel descriptions. Every message is
 translated on its own, so chats that mix several languages work too.
 
-> **Status:** early development (milestone 2 of 7). Messages and captions in
-> Telegram Web A (`/a/`) are translated with Google Translate. Web K, the
-> settings popup and more providers follow.
+> **Status:** early development (milestone 3 of 7). Messages and captions in
+> Telegram Web A (`/a/`) and Web K (`/k/`) are translated with Google Translate.
+> The settings page and more providers follow.
 
 *Deutsche Anleitung weiter unten: [Auf Deutsch](#auf-deutsch).*
 
@@ -45,7 +45,7 @@ src/
     content.ts         # content script: runs inside web.telegram.org
     popup/             # settings popup (toolbar button)
   content/             # finding messages, replacing text, toggle icon
-    adapters/          # CSS selectors per Telegram client (web-a.ts, …)
+    adapters/          # CSS selectors per Telegram client (web-a.ts, web-k.ts)
   translation/         # translation service, cache, providers (google.ts, …)
   utils/               # settings, language codes, message types
 public/
@@ -74,7 +74,7 @@ No tracking, no analytics.
 ### Was ist das?
 
 TG Onlytranslate übersetzt Telegram Web automatisch in deine Wunschsprache.
-Aktueller Stand: Meilenstein 2. In Telegram Web A (`/a/`) werden Nachrichten und
+Aktueller Stand: Meilenstein 3. In Telegram Web A (`/a/`) und Web K (`/k/`) werden Nachrichten und
 Bildunterschriften mit Google Translate in deine Browsersprache übersetzt.
 
 ### Erweiterung in Chrome laden

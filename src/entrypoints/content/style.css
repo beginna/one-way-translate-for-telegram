@@ -35,3 +35,8 @@
   color: #fff;
   background: var(--color-primary, #3390ec);
 }
+
+/* Telegram Web K: the toggle sits next to the bubble content. */
+.bubble-content:has(> .tgot-toggle) {
+  position: relative;
+}
