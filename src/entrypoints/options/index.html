@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="manifest.open_in_tab" content="true" />
+    <title>TG Onlytranslate</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/icon/48.png" alt="" width="40" height="40" />
+        <div>
+          <h1 data-i18n="extName">TG Onlytranslate</h1>
+          <p class="version" id="version"></p>
+        </div>
+      </header>
+
+      <section class="card">
+        <label class="row">
+          <span class="grow">
+            <strong data-i18n="optEnabled"></strong>
+            <small data-i18n="optEnabledHint"></small>
+          </span>
+          <input type="checkbox" id="enabled" class="switch" />
+        </label>
+      </section>
+
+      <section class="card">
+        <label class="column">
+          <strong data-i18n="optTargetLanguage"></strong>
+          <select id="target-language"></select>
+        </label>
+      </section>
+
+      <section class="card" id="chat-card">
+        <label class="row">
+          <span class="grow">
+            <strong data-i18n="optChatTitle"></strong>
+            <small id="chat-name"></small>
+          </span>
+          <input type="checkbox" id="chat-enabled" class="switch" />
+        </label>
+      </section>
+
+      <section class="card">
+        <strong data-i18n="optNeverTitle"></strong>
+        <small data-i18n="optNeverHint"></small>
+        <div id="never-chips" class="chips"></div>
+        <input type="search" id="never-filter" />
+        <div id="never-list" class="list" role="group"></div>
+      </section>
+
+      <section class="card">
+        <strong data-i18n="optProvidersTitle"></strong>
+        <small data-i18n="optProvidersHint"></small>
+        <ol id="providers" class="providers"></ol>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <span class="grow">
+            <strong data-i18n="optCacheTitle"></strong>
+            <small data-i18n="optCacheHint"></small>
+          </span>
+          <button type="button" id="clear-cache" data-i18n="optCacheButton"></button>
+        </div>
+        <small id="cache-status" role="status"></small>
+      </section>
+
+      <footer>
+        <p data-i18n="optPrivacy"></p>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

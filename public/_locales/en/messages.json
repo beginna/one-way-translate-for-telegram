@@ -25,13 +25,21 @@
     "message": "Show translation",
     "description": "Tooltip of the toggle icon while the original is shown."
   },
-  "popupTargetLanguage": {
-    "message": "Translate into",
-    "description": "popupTargetLanguage"
+  "optEnabled": {
+    "message": "Translation on",
+    "description": "optEnabled"
   },
-  "popupBrowserLanguage": {
-    "message": "Browser language ($LANG$)",
-    "description": "popupBrowserLanguage",
+  "optEnabledHint": {
+    "message": "Turns the translation on or off everywhere.",
+    "description": "optEnabledHint"
+  },
+  "optTargetLanguage": {
+    "message": "Translate into",
+    "description": "optTargetLanguage"
+  },
+  "optBrowserLanguage": {
+    "message": "Browser language ($lang$)",
+    "description": "optBrowserLanguage",
     "placeholders": {
       "lang": {
         "content": "$1",
@@ -39,8 +47,82 @@
       }
     }
   },
-  "popupMoreSettingsSoon": {
-    "message": "More settings will follow in a later version.",
-    "description": "popupMoreSettingsSoon"
+  "optChatTitle": {
+    "message": "Translate this chat",
+    "description": "optChatTitle"
+  },
+  "optChatCurrent": {
+    "message": "Open in Telegram: $name$",
+    "description": "optChatCurrent",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My channel"
+      }
+    }
+  },
+  "optChatNone": {
+    "message": "Open a chat in a Telegram Web tab to use this switch.",
+    "description": "optChatNone"
+  },
+  "optNeverTitle": {
+    "message": "Never translate these languages",
+    "description": "optNeverTitle"
+  },
+  "optNeverHint": {
+    "message": "Messages in these languages stay as they are.",
+    "description": "optNeverHint"
+  },
+  "optNeverFilter": {
+    "message": "Search languages…",
+    "description": "optNeverFilter"
+  },
+  "optNeverRemove": {
+    "message": "Remove",
+    "description": "optNeverRemove"
+  },
+  "optProvidersTitle": {
+    "message": "Translation services",
+    "description": "optProvidersTitle"
+  },
+  "optProvidersHint": {
+    "message": "If a service fails or is not available, the next one in this order is used.",
+    "description": "optProvidersHint"
+  },
+  "optProviderSoon": {
+    "message": "Follows in a later version",
+    "description": "optProviderSoon"
+  },
+  "optMoveUp": {
+    "message": "Move up",
+    "description": "optMoveUp"
+  },
+  "optMoveDown": {
+    "message": "Move down",
+    "description": "optMoveDown"
+  },
+  "optCacheTitle": {
+    "message": "Translation cache",
+    "description": "optCacheTitle"
+  },
+  "optCacheHint": {
+    "message": "Translations are remembered so the same text is not translated twice.",
+    "description": "optCacheHint"
+  },
+  "optCacheButton": {
+    "message": "Clear cache",
+    "description": "optCacheButton"
+  },
+  "optCacheCleared": {
+    "message": "Cache cleared.",
+    "description": "optCacheCleared"
+  },
+  "optCacheFailed": {
+    "message": "The cache could not be cleared. Try again in a moment.",
+    "description": "optCacheFailed"
+  },
+  "optPrivacy": {
+    "message": "Privacy: the texts of the messages you read are sent to the selected translation service (currently Google Translate) so they can be translated. Nothing else is collected, and there is no tracking or analytics.",
+    "description": "optPrivacy"
   }
 }

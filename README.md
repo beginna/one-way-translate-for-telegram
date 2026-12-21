@@ -5,9 +5,10 @@ A browser extension for **Chrome** and **Firefox** that automatically translates
 media captions, channel names and channel descriptions. Every message is
 translated on its own, so chats that mix several languages work too.
 
-> **Status:** early development (milestone 3 of 7). Messages and captions in
+> **Status:** early development (milestone 4 of 7). Messages and captions in
 > Telegram Web A (`/a/`) and Web K (`/k/`) are translated with Google Translate.
-> The settings page and more providers follow.
+> A click on the extension button opens the settings page in a tab. More
+> translation services follow.
 
 *Deutsche Anleitung weiter unten: [Auf Deutsch](#auf-deutsch).*
 
@@ -43,7 +44,7 @@ src/
   entrypoints/
     background.ts      # background script: talks to translation services
     content.ts         # content script: runs inside web.telegram.org
-    popup/             # settings popup (toolbar button)
+    options/           # settings page (opens in a tab)
   content/             # finding messages, replacing text, toggle icon
     adapters/          # CSS selectors per Telegram client (web-a.ts, web-k.ts)
   translation/         # translation service, cache, providers (google.ts, …)
@@ -74,7 +75,7 @@ No tracking, no analytics.
 ### Was ist das?
 
 TG Onlytranslate übersetzt Telegram Web automatisch in deine Wunschsprache.
-Aktueller Stand: Meilenstein 3. In Telegram Web A (`/a/`) und Web K (`/k/`) werden Nachrichten und
+Aktueller Stand: Meilenstein 4. In Telegram Web A (`/a/`) und Web K (`/k/`) werden Nachrichten und
 Bildunterschriften mit Google Translate in deine Browsersprache übersetzt.
 
 ### Erweiterung in Chrome laden
@@ -106,5 +107,9 @@ Bildunterschriften mit Google Translate in deine Browsersprache übersetzt.
    neben der Nachricht ist ein kleines Übersetzungs-Symbol: Klick darauf zeigt
    das Original, nochmal klicken wieder die Übersetzung.
 3. Nachrichten in deiner Sprache und deine eigenen Nachrichten bleiben unverändert.
-4. Bei Problemen: **F12** → Reiter **Konsole**, dort stehen Meldungen mit
+4. Ein Klick auf das Erweiterungs-Symbol öffnet die **Einstellungsseite** in
+   einem Tab: Übersetzung ein/aus, Zielsprache, „Diesen Chat übersetzen“ (für
+   den Chat, der im Telegram-Tab offen ist), Sprachen, die nie übersetzt
+   werden, Reihenfolge der Übersetzungsdienste und „Cache leeren“.
+5. Bei Problemen: **F12** → Reiter **Konsole**, dort stehen Meldungen mit
    `[TG Onlytranslate]`.

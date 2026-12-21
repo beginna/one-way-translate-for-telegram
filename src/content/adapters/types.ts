@@ -17,4 +17,6 @@ export interface TelegramAdapter {
   getToggleHost(textElement: Element): Element | null;
   /** Id of the chat that is currently open, or null. */
   getCurrentChatId(): string | null;
+  /** Name of the chat that is currently open (for the settings page), or null. */
+  getCurrentChatName(): string | null;
 }

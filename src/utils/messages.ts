@@ -16,7 +16,14 @@ export type TranslateItemResult =
 
 export type ExtensionMessage =
   | { type: 'ping'; client: string | null }
-  | { type: 'translate'; items: TranslateItem[] };
+  | { type: 'translate'; items: TranslateItem[] }
+  | { type: 'clear-cache' };
+
+/** Sent by the settings page to the content script of a Telegram tab. */
+export type ContentMessage = { type: 'get-chat' };
+
+/** The chat that is currently open in a Telegram tab. */
+export type ChatInfoResponse = { chatId: string | null; chatName: string | null };
 
 export type PingResponse = { ok: true; version: string };
 

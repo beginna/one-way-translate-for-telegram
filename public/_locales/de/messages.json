@@ -25,13 +25,21 @@
     "message": "Übersetzung anzeigen",
     "description": "Tooltip of the toggle icon while the original is shown."
   },
-  "popupTargetLanguage": {
-    "message": "Übersetzen in",
-    "description": "popupTargetLanguage"
+  "optEnabled": {
+    "message": "Übersetzung aktiv",
+    "description": "optEnabled"
   },
-  "popupBrowserLanguage": {
-    "message": "Browsersprache ($LANG$)",
-    "description": "popupBrowserLanguage",
+  "optEnabledHint": {
+    "message": "Schaltet die Übersetzung überall ein oder aus.",
+    "description": "optEnabledHint"
+  },
+  "optTargetLanguage": {
+    "message": "Übersetzen in",
+    "description": "optTargetLanguage"
+  },
+  "optBrowserLanguage": {
+    "message": "Browsersprache ($lang$)",
+    "description": "optBrowserLanguage",
     "placeholders": {
       "lang": {
         "content": "$1",
@@ -39,8 +47,82 @@
       }
     }
   },
-  "popupMoreSettingsSoon": {
-    "message": "Weitere Einstellungen folgen in einer späteren Version.",
-    "description": "popupMoreSettingsSoon"
+  "optChatTitle": {
+    "message": "Diesen Chat übersetzen",
+    "description": "optChatTitle"
+  },
+  "optChatCurrent": {
+    "message": "Offen in Telegram: $name$",
+    "description": "optChatCurrent",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "My channel"
+      }
+    }
+  },
+  "optChatNone": {
+    "message": "Öffne einen Chat in einem Telegram-Web-Tab, um diesen Schalter zu nutzen.",
+    "description": "optChatNone"
+  },
+  "optNeverTitle": {
+    "message": "Diese Sprachen nie übersetzen",
+    "description": "optNeverTitle"
+  },
+  "optNeverHint": {
+    "message": "Nachrichten in diesen Sprachen bleiben unverändert.",
+    "description": "optNeverHint"
+  },
+  "optNeverFilter": {
+    "message": "Sprachen suchen…",
+    "description": "optNeverFilter"
+  },
+  "optNeverRemove": {
+    "message": "Entfernen",
+    "description": "optNeverRemove"
+  },
+  "optProvidersTitle": {
+    "message": "Übersetzungsdienste",
+    "description": "optProvidersTitle"
+  },
+  "optProvidersHint": {
+    "message": "Fällt ein Dienst aus oder ist nicht verfügbar, wird der nächste in dieser Reihenfolge genutzt.",
+    "description": "optProvidersHint"
+  },
+  "optProviderSoon": {
+    "message": "Folgt in einer späteren Version",
+    "description": "optProviderSoon"
+  },
+  "optMoveUp": {
+    "message": "Nach oben",
+    "description": "optMoveUp"
+  },
+  "optMoveDown": {
+    "message": "Nach unten",
+    "description": "optMoveDown"
+  },
+  "optCacheTitle": {
+    "message": "Übersetzungs-Cache",
+    "description": "optCacheTitle"
+  },
+  "optCacheHint": {
+    "message": "Übersetzungen werden gemerkt, damit derselbe Text nicht doppelt übersetzt wird.",
+    "description": "optCacheHint"
+  },
+  "optCacheButton": {
+    "message": "Cache leeren",
+    "description": "optCacheButton"
+  },
+  "optCacheCleared": {
+    "message": "Cache geleert.",
+    "description": "optCacheCleared"
+  },
+  "optCacheFailed": {
+    "message": "Der Cache konnte nicht geleert werden. Versuche es gleich noch einmal.",
+    "description": "optCacheFailed"
+  },
+  "optPrivacy": {
+    "message": "Datenschutz: Die Texte der Nachrichten, die du liest, werden zum Übersetzen an den gewählten Übersetzungsdienst gesendet (derzeit Google Translate). Sonst wird nichts erhoben, es gibt kein Tracking und keine Analytics.",
+    "description": "optPrivacy"
   }
 }

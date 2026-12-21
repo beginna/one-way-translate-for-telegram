@@ -39,6 +39,8 @@ export const WEB_K_SELECTORS = {
   ].join(', '),
   /** Bubble content that hosts the toggle icon. */
   toggleHost: '.bubble-content',
+  /** Name in the header above the messages. */
+  chatName: '.chat-info .peer-title',
 } as const;
 
 /** Entities rendered as links, mentions, hashtags, commands… are kept as they are. */
@@ -107,5 +109,8 @@ export const webKAdapter: TelegramAdapter = {
   },
   getCurrentChatId() {
     return chatIdFromHash(location.hash);
+  },
+  getCurrentChatName() {
+    return document.querySelector(WEB_K_SELECTORS.chatName)?.textContent?.trim() || null;
   },
 };

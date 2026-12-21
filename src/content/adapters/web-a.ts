@@ -16,6 +16,8 @@ export const WEB_A_SELECTORS = {
   notText: '.MessageMeta, .Reactions, .reactions-container, .text-loading, .translation-animation',
   /** Bubble that hosts the toggle icon. */
   toggleHost: '.message-content',
+  /** Name in the header above the messages. */
+  chatName: '.MiddleHeader .chat-info-wrapper .title',
 } as const;
 
 function classify(element: Element, depth: number): NodeRole {
@@ -50,5 +52,8 @@ export const webAAdapter: TelegramAdapter = {
   },
   getCurrentChatId() {
     return chatIdFromHash(location.hash);
+  },
+  getCurrentChatName() {
+    return document.querySelector(WEB_A_SELECTORS.chatName)?.textContent?.trim() || null;
   },
 };

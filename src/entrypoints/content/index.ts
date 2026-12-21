@@ -3,6 +3,7 @@ import { webAAdapter } from '@/content/adapters/web-a';
 import { webKAdapter } from '@/content/adapters/web-k';
 import type { TelegramAdapter } from '@/content/adapters/types';
 import { TranslationController } from '@/content/controller';
+import type { ChatInfoResponse, ContentMessage } from '@/utils/messages';
 import { detectTelegramClient, type TelegramClient } from '@/utils/telegram-client';
 
 /**
@@ -26,6 +27,15 @@ export default defineContentScript({
       console.info(`[TG Onlytranslate] Telegram client "${client ?? 'unknown'}" is not supported yet`);
       return;
     }
+    // The settings page asks which chat is open, to show the "translate this chat" switch.
+    browser.runtime.onMessage.addListener((message: ContentMessage) => {
+      if (message?.type !== 'get-chat') return undefined;
+      const response: ChatInfoResponse = {
+        chatId: adapter.getCurrentChatId(),
+        chatName: adapter.getCurrentChatName(),
+      };
+      return Promise.resolve(response);
+    });
     await new TranslationController(adapter).start();
     console.info(`[TG Onlytranslate] active (client: ${client})`);
   },

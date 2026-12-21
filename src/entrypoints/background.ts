@@ -21,8 +21,16 @@ async function detectLanguage(text: string): Promise<DetectionResult | null> {
 export default defineBackground(() => {
   const service = new TranslationService(createProviders(), detectLanguage);
 
+  // A click on the toolbar button / extensions menu entry opens the settings page in a tab.
+  browser.action.onClicked.addListener(() => {
+    void browser.runtime.openOptionsPage();
+  });
+
   browser.runtime.onMessage.addListener((message: ExtensionMessage) => {
     switch (message?.type) {
+      case 'clear-cache':
+        service.clearCache();
+        return Promise.resolve({ ok: true });
       case 'ping': {
         const response: PingResponse = { ok: true, version: browser.runtime.getManifest().version };
         return Promise.resolve(response);

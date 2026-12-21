@@ -35,6 +35,8 @@ export class TranslationController {
   /** Elements that currently have a state (to reset everything on settings changes). */
   private readonly active = new Set<Element>();
   private readonly observed = new WeakSet<Element>();
+  /** All message texts found so far, so that a settings change can re-check every one of them. */
+  private readonly known = new Set<Element>();
   private readonly queue = new Set<Element>();
   private flushTimer: ReturnType<typeof setTimeout> | undefined;
   private inFlight = false;
@@ -85,6 +87,7 @@ export class TranslationController {
       if (this.observed.has(textElement)) continue;
       if (this.adapter.isOwnMessage(textElement)) continue;
       this.observed.add(textElement);
+      this.known.add(textElement);
       this.intersection.observe(textElement);
     }
   }
@@ -345,7 +348,13 @@ export class TranslationController {
   /** Called when settings change: undo everything and translate again. */
   private resetAll(): void {
     this.queue.clear();
-    for (const element of Array.from(this.active)) {
+    for (const element of Array.from(this.known)) {
+      if (!element.isConnected) {
+        // Telegram removed the message from the page.
+        this.reset(element);
+        this.known.delete(element);
+        continue;
+      }
       this.reset(element);
       this.revisit(element);
     }
