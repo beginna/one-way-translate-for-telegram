@@ -5,7 +5,7 @@
 
 .tgot-toggle {
   position: absolute;
-  top: 0.25rem;
+  top: 0;
   right: -2.25rem;
   z-index: 2;
   display: flex;

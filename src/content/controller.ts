@@ -51,6 +51,15 @@ export class TranslationController {
 
   private readonly mutations = new MutationObserver((records) => this.onMutations(records));
 
+  /** Toggle icons per bubble, so they can follow the text when media above it loads. */
+  private readonly toggles = new Map<Element, { text: Element; toggle: HTMLElement }>();
+  private readonly resizes = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const placed = this.toggles.get(entry.target);
+      if (placed) positionToggle(entry.target, placed.text, placed.toggle);
+    }
+  });
+
   constructor(private readonly adapter: TelegramAdapter) {}
 
   async start(): Promise<void> {
@@ -274,6 +283,9 @@ export class TranslationController {
       });
       host.appendChild(toggle);
       state.toggle = toggle;
+      positionToggle(host, element, toggle);
+      this.toggles.set(host, { text: element, toggle });
+      this.resizes.observe(host);
       updateToggle(toggle, state.showing);
     }
   }
@@ -315,7 +327,15 @@ export class TranslationController {
         // Only restore nodes that still show our translation.
         if (entry.node.isConnected && entry.node.data === entry.translated) entry.node.data = entry.original;
       }
-      state.toggle?.remove();
+      if (state.toggle) {
+        state.toggle.remove();
+        for (const [host, placed] of this.toggles) {
+          if (placed.toggle === state.toggle) {
+            this.toggles.delete(host);
+            this.resizes.unobserve(host);
+          }
+        }
+      }
     }
     this.states.delete(element);
     this.active.delete(element);
@@ -330,6 +350,13 @@ export class TranslationController {
       this.revisit(element);
     }
   }
+}
+
+/** Places the toggle at the height of the first line of the message text (below photos/videos). */
+function positionToggle(host: Element, text: Element, toggle: HTMLElement): void {
+  if (!toggle.isConnected || !text.isConnected) return;
+  const offset = text.getBoundingClientRect().top - host.getBoundingClientRect().top;
+  toggle.style.top = `${Math.max(0, Math.round(offset))}px`;
 }
 
 /**
