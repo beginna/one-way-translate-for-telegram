@@ -31,6 +31,20 @@ export interface SerializedText {
   textNodes: Text[];
 }
 
+const FORMATTING_TAGS = new Set(['STRONG', 'B', 'EM', 'I', 'U', 'INS', 'DEL', 'S', 'SUB', 'SUP', 'BLOCKQUOTE']);
+
+/**
+ * A simpler view of the same message for a second try: bold, italic and other
+ * formatting is not sent to the translation service (only links and elements
+ * that stay as they are). Used when the service cannot return the finer markup.
+ */
+export function coarsen(classify: ClassifyElement): ClassifyElement {
+  return (element, depth) => {
+    const role = classify(element, depth);
+    return role === 'wrapper' && FORMATTING_TAGS.has(element.tagName.toUpperCase()) ? 'transparent' : role;
+  };
+}
+
 export function serializeText(root: Element, classify: ClassifyElement): SerializedText {
   let nextId = 0;
   const textNodes: Text[] = [];
@@ -157,8 +171,11 @@ export function keepOuterWhitespace(original: string, translated: string): strin
     if (!core) return original;
     return `${original ? ' ' : ''}${core}${original ? ' ' : ''}`;
   }
-  const leading = /^\s*/.exec(original)?.[0] ?? '';
-  const trailing = /\s*$/.exec(original)?.[0] ?? '';
+  // Keep the original spacing; if the original had none, a space the service
+  // added is kept (e.g. a word that now follows a link).
+  const edge = (text: string, pattern: RegExp) => pattern.exec(text)?.[0] ?? '';
+  const leading = edge(original, /^\s+/) || (/^\s/.test(translated) ? ' ' : '');
+  const trailing = edge(original, /\s+$/) || (/\s$/.test(translated) ? ' ' : '');
   if (!core) return leading || trailing ? ' ' : '';
   return leading + core + trailing;
 }

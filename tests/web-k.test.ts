@@ -30,7 +30,7 @@ describe('Telegram Web K adapter', () => {
   });
 
   it('serializes text inside the wrapper div of newer versions', () => {
-    const root = bubble(`<div class="_Host_x1"><span>${inline}</span></div>${time}<div class="reactions"><span>👍 5</span></div>`);
+    const root = bubble(`<div class="_Host_x1" data-message-text-source=""><span><span class="_Root_x" data-source-revision="1">${inline}</span></span></div>${time}<div class="reactions"><span>👍 5</span></div>`);
     const { markup } = serializeText(root, webKAdapter.classify);
     expect(markup).toContain('Read <b i=0>the rules</b> from <x i=1/>');
     expect(markup).not.toContain('12:00');

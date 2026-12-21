@@ -18,7 +18,7 @@ import { chatIdFromHash } from './web-a';
  */
 export const WEB_K_SELECTORS = {
   /** Message text and media captions. Date separators and service messages are excluded below. */
-  messageText: '.bubble:not(.is-date):not(.service) .message',
+  messageText: '.bubble:not(.is-date):not(.service):not(.is-sponsored) .message',
   /** Bubbles of the user's own messages. */
   ownBubble: '.bubble.is-out',
   /** Parts inside .message that are not message text. */
@@ -31,6 +31,7 @@ export const WEB_K_SELECTORS = {
     '.reply',
     '.reply-markup',
     '.web',
+    '.webpage',
     '.document-container',
     '.attachment',
     '.bubble-beside-button',
@@ -56,6 +57,8 @@ const ATOMIC_CLASSES = [
   'phone-url',
   'ton-address',
   'monospace-text',
+  'custom-emoji-renderer',
+  'media-sticker-wrapper',
   'bluff-spoiler',
   'spoiler',
   'code',
@@ -74,6 +77,12 @@ export function looksLikeUrl(text: string): boolean {
 
 function classify(element: Element, depth: number): NodeRole {
   if (element.matches(OWN_UI_SELECTOR) || element.matches(WEB_K_SELECTORS.notText)) return 'skip';
+  // Web K's own elements (<custom-emoji-element>, <reaction-element> …) are never text.
+  if (element.tagName.includes('-')) return 'atomic';
+  // Newer Web K marks the message text container and its inner wrappers.
+  if (element.hasAttribute('data-message-text-source') || element.hasAttribute('data-source-revision')) {
+    return 'transparent';
+  }
   if (ATOMIC_CLASSES.some((name) => element.classList.contains(name))) return 'atomic';
   const tag = element.tagName.toUpperCase();
   if (ATOMIC_TAGS.has(tag) && tag !== 'I') return 'atomic';
@@ -83,11 +92,8 @@ function classify(element: Element, depth: number): NodeRole {
     // Links with their own text ("read the guide") are translated, bare URLs are not.
     return looksLikeUrl(element.textContent ?? '') ? 'atomic' : 'wrapper';
   }
-  if (tag === 'DIV' && depth === 0) {
-    // Newer versions put the text into one extra div; other direct divs
-    // (polls, contacts, locations …) are not message text.
-    return element.classList.length <= 1 && !element.querySelector(':scope > div') ? 'transparent' : 'skip';
-  }
+  // Other direct divs (polls, contacts, locations …) are not message text.
+  if (tag === 'DIV' && depth === 0) return 'skip';
   // A plain <span> without a class carries no formatting (Web K wraps the text in one).
   if (tag === 'SPAN' && element.classList.length === 0 && element.attributes.length === 0) return 'transparent';
   return 'wrapper';

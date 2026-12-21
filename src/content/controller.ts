@@ -3,7 +3,7 @@ import type { TranslateItem, TranslateItemResult, TranslateResponse } from '@/ut
 import { getSettings, settingsItem, type Settings } from '@/utils/settings';
 import type { TelegramAdapter } from './adapters/types';
 import { OWN_UI_SELECTOR } from './adapters/classify';
-import { planTranslation, serializeText, type ApplyPlan, type SerializedText } from './dom-text';
+import { coarsen, planTranslation, serializeText, type ApplyPlan, type SerializedText } from './dom-text';
 import { createToggle, updateToggle, type ShowMode } from './toggle';
 
 /** One translated text node: its original and translated value. */
@@ -265,8 +265,38 @@ export class TranslationController {
       this.applyPlan(element, state, plan);
       return;
     }
+    // The service changed the structure: try a simpler version of the text.
+    await this.translateCoarse(element, state, serialized);
+  }
+
+  /**
+   * Second try: send the text without bold/italic markup, so the service has
+   * fewer tags to keep in order. Falls back to translating each part alone.
+   */
+  private async translateCoarse(element: Element, state: MessageState, serialized: SerializedText): Promise<void> {
+    try {
+      const coarse = serializeText(element, coarsen(this.adapter.classify));
+      if (coarse.markup !== serialized.markup) {
+        const [result] = await this.requestTranslations([{ markup: coarse.markup }]);
+        if (this.states.get(element) !== state || !element.isConnected) return;
+        if (result?.status === 'skipped') {
+          state.status = 'skipped';
+          element.setAttribute('data-tgot-state', 'skipped');
+          return;
+        }
+        if (result?.status === 'translated') {
+          const parsed = parseMarkup(result.markup);
+          const plan = parsed ? planTranslation(coarse, parsed) : null;
+          if (plan) {
+            this.applyPlan(element, state, plan);
+            return;
+          }
+        }
+      }
+    } catch (error) {
+      console.warn('[TG OnlyTranslate] simplified translation failed', error);
+    }
     console.info('[TG OnlyTranslate] translated structure differs, translating the parts one by one');
-    // The service changed the structure: translate each text part on its own.
     await this.translateNodesSeparately(element, state, serialized);
   }
 
