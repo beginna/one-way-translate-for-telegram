@@ -1,0 +1,21 @@
+{
+  "extName": {
+    "message": "TG Onlytranslate",
+    "description": "Name of the extension."
+  },
+  "extDescription": {
+    "message": "Übersetzt Nachrichten, Bildunterschriften und Kanal-Infos in Telegram Web automatisch in deine Sprache.",
+    "description": "Description shown in the browser's extension list and stores."
+  },
+  "popupSetupNotice": {
+    "message": "Die Erweiterung ist installiert. Die Übersetzungsfunktionen folgen in den nächsten Meilensteinen.",
+    "description": "Temporary notice in the popup during development."
+  },
+  "popupVersion": {
+    "message": "Version $VERSION$",
+    "description": "Shows the extension version in the popup.",
+    "placeholders": {
+      "version": { "content": "$1", "example": "0.1.0" }
+    }
+  }
+}
