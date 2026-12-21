@@ -7,10 +7,6 @@
     "message": "Übersetzt Nachrichten, Bildunterschriften und Kanal-Infos in Telegram Web automatisch in deine Sprache.",
     "description": "Description shown in the browser's extension list and stores."
   },
-  "popupSetupNotice": {
-    "message": "Die Erweiterung ist installiert. Die Übersetzungsfunktionen folgen in den nächsten Meilensteinen.",
-    "description": "Temporary notice in the popup during development."
-  },
   "popupVersion": {
     "message": "Version $VERSION$",
     "description": "Shows the extension version in the popup.",
@@ -28,5 +24,23 @@
   "toggleShowTranslation": {
     "message": "Übersetzung anzeigen",
     "description": "Tooltip of the toggle icon while the original is shown."
+  },
+  "popupTargetLanguage": {
+    "message": "Übersetzen in",
+    "description": "popupTargetLanguage"
+  },
+  "popupBrowserLanguage": {
+    "message": "Browsersprache ($LANG$)",
+    "description": "popupBrowserLanguage",
+    "placeholders": {
+      "lang": {
+        "content": "$1",
+        "example": "English"
+      }
+    }
+  },
+  "popupMoreSettingsSoon": {
+    "message": "Weitere Einstellungen folgen in einer späteren Version.",
+    "description": "popupMoreSettingsSoon"
   }
 }

@@ -184,7 +184,7 @@ export class TranslationController {
   }
 
   private async requestTranslations(items: TranslateItem[]): Promise<TranslateItemResult[]> {
-    const response = (await browser.runtime.sendMessage({ type: 'translate', items })) as TranslateResponse | undefined;
+    const response = (await sendWithRetry({ type: 'translate', items })) as TranslateResponse | undefined;
     if (!response?.results || response.results.length !== items.length) {
       throw new Error('Invalid response from background script');
     }
@@ -328,6 +328,23 @@ export class TranslationController {
     for (const element of Array.from(this.active)) {
       this.reset(element);
       this.revisit(element);
+    }
+  }
+}
+
+/**
+ * Sends a message to the background script. Right after the browser starts
+ * or the extension is reloaded, the background script may not be ready yet
+ * ("Receiving end does not exist"), so try a few times.
+ */
+async function sendWithRetry(message: unknown, attempts = 4): Promise<unknown> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await browser.runtime.sendMessage(message);
+    } catch (error) {
+      const notReady = /receiving end does not exist|could not establish connection/i.test(String(error));
+      if (!notReady || attempt >= attempts) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** attempt));
     }
   }
 }

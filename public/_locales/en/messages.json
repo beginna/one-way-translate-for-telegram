@@ -7,10 +7,6 @@
     "message": "Automatically translates messages, captions and channel info on Telegram Web into your language.",
     "description": "Description shown in the browser's extension list and stores."
   },
-  "popupSetupNotice": {
-    "message": "The extension is installed. Translation features are coming in the next milestones.",
-    "description": "Temporary notice in the popup during development."
-  },
   "popupVersion": {
     "message": "Version $VERSION$",
     "description": "Shows the extension version in the popup.",
@@ -28,5 +24,23 @@
   "toggleShowTranslation": {
     "message": "Show translation",
     "description": "Tooltip of the toggle icon while the original is shown."
+  },
+  "popupTargetLanguage": {
+    "message": "Translate into",
+    "description": "popupTargetLanguage"
+  },
+  "popupBrowserLanguage": {
+    "message": "Browser language ($LANG$)",
+    "description": "popupBrowserLanguage",
+    "placeholders": {
+      "lang": {
+        "content": "$1",
+        "example": "English"
+      }
+    }
+  },
+  "popupMoreSettingsSoon": {
+    "message": "More settings will follow in a later version.",
+    "description": "popupMoreSettingsSoon"
   }
 }

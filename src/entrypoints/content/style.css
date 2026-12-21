@@ -6,29 +6,32 @@
 .tgot-toggle {
   position: absolute;
   top: 0.25rem;
-  right: -1.75rem;
+  right: -2.25rem;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 50%;
-  color: var(--color-text-secondary, #707579);
+  color: var(--color-primary, #3390ec);
   background: var(--color-background, #fff);
-  opacity: 0.55;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  opacity: 0.9;
   cursor: pointer;
   user-select: none;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .tgot-toggle:hover,
 .tgot-toggle:focus-visible {
   opacity: 1;
+  transform: scale(1.1);
   outline: none;
 }
 
+/* While the original is shown the icon is filled, so the state is easy to see. */
 .tgot-toggle[data-showing='original'] {
-  color: var(--color-primary, #3390ec);
-  opacity: 0.9;
+  color: #fff;
+  background: var(--color-primary, #3390ec);
 }

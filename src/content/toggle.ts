@@ -13,7 +13,7 @@ const ICON_PATHS = [
 function createIcon(): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   const attributes: Record<string, string> = {
-    viewBox: '0 0 24 24', width: '14', height: '14', fill: 'none', stroke: 'currentColor',
+    viewBox: '0 0 24 24', width: '18', height: '18', fill: 'none', stroke: 'currentColor',
     'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
   };
   for (const [name, value] of Object.entries(attributes)) svg.setAttribute(name, value);

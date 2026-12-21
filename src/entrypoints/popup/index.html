@@ -9,7 +9,11 @@
   <body>
     <main>
       <h1 data-i18n="extName">TG Onlytranslate</h1>
-      <p data-i18n="popupSetupNotice"></p>
+      <label class="field">
+        <span data-i18n="popupTargetLanguage">Translate into</span>
+        <select id="target-language"></select>
+      </label>
+      <p class="hint" data-i18n="popupMoreSettingsSoon"></p>
       <p class="version" id="version"></p>
     </main>
     <script type="module" src="./main.ts"></script>

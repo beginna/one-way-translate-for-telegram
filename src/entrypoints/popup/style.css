@@ -22,3 +22,20 @@ p {
   opacity: 0.6;
   font-size: 12px;
 }
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.field span {
+  font-weight: 600;
+}
+select {
+  font: inherit;
+  padding: 4px;
+}
+.hint {
+  font-size: 12px;
+  opacity: 0.7;
+}
