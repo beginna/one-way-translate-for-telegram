@@ -38,11 +38,6 @@ export default defineBackground(() => {
     store: createBrowserCacheStore(),
   });
 
-  // A click on the toolbar button / extensions menu entry opens the settings page in a tab.
-  browser.action.onClicked.addListener(() => {
-    void browser.runtime.openOptionsPage();
-  });
-
   browser.runtime.onMessage.addListener((message: ExtensionMessage, sender) => {
     switch (message?.type) {
       case 'clear-cache':
