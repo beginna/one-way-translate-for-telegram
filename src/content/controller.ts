@@ -58,6 +58,7 @@ export class TranslationController {
   private flushTimer: ReturnType<typeof setTimeout> | undefined;
   private inFlight = false;
   private settings: Settings | undefined;
+  private unwatchSettings?: () => void;
 
   private readonly intersection = new IntersectionObserver(
     (entries) => {
@@ -83,12 +84,22 @@ export class TranslationController {
 
   async start(): Promise<void> {
     this.settings = await getSettings();
-    settingsItem.watch(async () => {
+    this.unwatchSettings = settingsItem.watch(async () => {
       this.settings = await getSettings();
       this.resetAll();
     });
     this.scan(document.body);
     this.mutations.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  /** Stops watching the page and the settings (the translations stay as they are). */
+  stop(): void {
+    this.unwatchSettings?.();
+    this.mutations.disconnect();
+    this.intersection.disconnect();
+    this.resizes.disconnect();
+    clearTimeout(this.flushTimer);
+    this.queue.clear();
   }
 
   private isActiveForCurrentChat(): boolean {
