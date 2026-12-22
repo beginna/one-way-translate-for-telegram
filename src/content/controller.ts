@@ -174,7 +174,7 @@ export class TranslationController {
     this.reset(textElement);
     if (!this.allowRetranslation(textElement)) {
       // Something keeps changing this message. Leave the original and do not try again for this version.
-      console.warn('[TG One-Way Translate] a message keeps changing, translation stopped for it');
+      console.warn('[Telegram One-Way Translate] a message keeps changing, translation stopped for it');
       const snapshot = serializeText(textElement, this.adapter.classify).markup;
       this.setState(textElement, { status: 'skipped', snapshot, showing: 'original', entries: [], knownNodes: new Set() });
       return;
@@ -241,7 +241,7 @@ export class TranslationController {
         await this.handleResult(batch[i]!.element, batch[i]!.serialized, results[i]);
       }
     } catch (error) {
-      console.warn('[TG One-Way Translate] translation request failed', error);
+      console.warn('[Telegram One-Way Translate] translation request failed', error);
       for (const { element } of batch) this.markError(element);
     } finally {
       this.inFlight = false;
@@ -275,7 +275,7 @@ export class TranslationController {
     }
 
     if (!result || result.status === 'error') {
-      if (result) console.warn('[TG One-Way Translate]', result.message);
+      if (result) console.warn('[Telegram One-Way Translate]', result.message);
       this.markError(element);
       return;
     }
@@ -320,9 +320,9 @@ export class TranslationController {
         }
       }
     } catch (error) {
-      console.warn('[TG One-Way Translate] simplified translation failed', error);
+      console.warn('[Telegram One-Way Translate] simplified translation failed', error);
     }
-    console.info('[TG One-Way Translate] translated structure differs, translating the parts one by one');
+    console.info('[Telegram One-Way Translate] translated structure differs, translating the parts one by one');
     await this.translateNodesSeparately(element, state, serialized);
   }
 
@@ -345,7 +345,7 @@ export class TranslationController {
       }
       this.applyPlan(element, state, plan);
     } catch (error) {
-      console.warn('[TG One-Way Translate] fallback translation failed', error);
+      console.warn('[Telegram One-Way Translate] fallback translation failed', error);
       this.markError(element);
     }
   }

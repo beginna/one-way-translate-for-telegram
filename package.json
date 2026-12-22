@@ -2,7 +2,7 @@
   "name": "tg-one-way-translate",
   "description": "Automatically translates Telegram Web messages into your preferred language.",
   "private": true,
-  "version": "1.0.3",
+  "version": "1.0.4",
   "type": "module",
   "license": "MIT",
   "scripts": {

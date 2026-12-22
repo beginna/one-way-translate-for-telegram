@@ -6,10 +6,7 @@ export default defineConfig({
   // Manifest V3 for both Chrome and Firefox (WXT would use MV2 for Firefox otherwise).
   manifestVersion: 3,
   manifest: ({ browser }) => ({
-    // Chrome shows this long name as the store title; short_name is used where space is tight.
-    // Firefox keeps the short name (its store limits names to 50 characters).
-    name: browser === 'firefox' ? '__MSG_extName__' : '__MSG_extStoreName__',
-    ...(browser !== 'firefox' && { short_name: '__MSG_extName__' }),
+    name: '__MSG_extName__',
     description: '__MSG_extDescription__',
     default_locale: 'en',
     // Minimal permissions: settings/cache storage only.

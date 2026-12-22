@@ -30,7 +30,7 @@ export default defineContentScript({
     const client = detectTelegramClient(location.pathname);
     const adapter = client ? ADAPTERS[client] : undefined;
     if (!adapter) {
-      console.info(`[TG One-Way Translate] Telegram client "${client ?? 'unknown'}" is not supported yet`);
+      console.info(`[Telegram One-Way Translate] Telegram client "${client ?? 'unknown'}" is not supported yet`);
       return;
     }
     browser.runtime.onMessage.addListener((message: ContentMessage) => {
@@ -61,6 +61,6 @@ export default defineContentScript({
       }
     });
     await new TranslationController(adapter).start();
-    console.info(`[TG One-Way Translate] active (client: ${client})`);
+    console.info(`[Telegram One-Way Translate] active (client: ${client})`);
   },
 });

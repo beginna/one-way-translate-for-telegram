@@ -1,11 +1,7 @@
 {
   "extName": {
-    "message": "TG One-Way Translate",
+    "message": "Telegram One-Way Translate",
     "description": "Name of the extension."
-  },
-  "extStoreName": {
-    "message": "TG One-Way Translate – Read Telegram in your language",
-    "description": "Long name shown as the title in the Chrome Web Store."
   },
   "extDescription": {
     "message": "Automatically translates messages, captions and channel info on Telegram Web into your language.",
