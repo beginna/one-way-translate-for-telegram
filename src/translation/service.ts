@@ -116,7 +116,7 @@ export class TranslationService {
           const saved = (await this.store?.load()) ?? [];
           this.cache.load(saved.filter((e) => Array.isArray(e) && typeof e[0] === 'string' && e[1]?.status === 'translated'));
         } catch (error) {
-          console.warn('[TG OnlyTranslate] could not load the saved cache', error);
+          console.warn('[TG One-Way Translate] could not load the saved cache', error);
         }
       })();
     }
@@ -127,7 +127,7 @@ export class TranslationService {
     if (!this.store || this.saveTimer) return;
     this.saveTimer = setTimeout(() => {
       this.saveTimer = undefined;
-      this.flushCache().catch((error) => console.warn('[TG OnlyTranslate] could not save the cache', error));
+      this.flushCache().catch((error) => console.warn('[TG One-Way Translate] could not save the cache', error));
     }, this.options.saveDelayMs);
   }
 
@@ -227,7 +227,7 @@ export class TranslationService {
         const message = error instanceof Error ? error.message : String(error);
         errors.push(message);
         this.registerFailure(health, error);
-        console.warn(`[TG OnlyTranslate] provider ${id} failed, trying next`, error);
+        console.warn(`[TG One-Way Translate] provider ${id} failed, trying next`, error);
       }
     }
     throw new Error(errors.join('; ') || 'No translation provider enabled');
