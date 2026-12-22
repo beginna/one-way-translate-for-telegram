@@ -124,5 +124,29 @@
   "optPrivacy": {
     "message": "Datenschutz: Die Texte der Nachrichten, die du liest, werden zum Übersetzen an den gewählten Übersetzungsdienst gesendet (derzeit Google Translate). Sonst wird nichts erhoben, es gibt kein Tracking und keine Analytics.",
     "description": "optPrivacy"
+  },
+  "optConsentTitle": {
+    "message": "Deine Zustimmung",
+    "description": "Title of the consent card"
+  },
+  "optConsentText": {
+    "message": "Zum Übersetzen sendet diese Erweiterung den Text der Telegram-Web-Nachrichten, die du liest, sowie die dort angezeigten Chat-Namen und Kanalbeschreibungen an Google Translate (translate.googleapis.com). Vor deiner Zustimmung wird nichts gesendet, an keinen anderen Server geht etwas, und es wird nichts verfolgt. Der Text wird nur für die Übersetzung verwendet. Du kannst deine Zustimmung hier jederzeit widerrufen.",
+    "description": "Consent text"
+  },
+  "optConsentAgree": {
+    "message": "Ich stimme zu – Übersetzung starten",
+    "description": "Agree button"
+  },
+  "optConsentWithdraw": {
+    "message": "Zustimmung widerrufen",
+    "description": "Withdraw button"
+  },
+  "optConsentGiven": {
+    "message": "Du hast zugestimmt. Die Übersetzung ist aktiv.",
+    "description": "Status when agreed"
+  },
+  "optConsentMissing": {
+    "message": "Die Übersetzung ist pausiert, bis du zustimmst.",
+    "description": "Status when not agreed"
   }
 }

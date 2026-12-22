@@ -189,3 +189,19 @@ footer {
   font-size: 13px;
   line-height: 1.5;
 }
+
+.card.consent.pending {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.25);
+}
+.card.consent p {
+  margin: 8px 0;
+  line-height: 1.45;
+}
+.card.consent .buttons {
+  display: flex;
+  gap: 8px;
+}
+button[hidden] {
+  display: none;
+}

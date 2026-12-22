@@ -59,7 +59,7 @@ describe('TranslationController', () => {
       sent.push(message);
       return respond(message);
     }) as never);
-    await settingsItem.setValue({ ...DEFAULT_SETTINGS, targetLanguage: 'en' });
+    await settingsItem.setValue({ ...DEFAULT_SETTINGS, targetLanguage: 'en', consent: true });
   });
 
   afterEach(() => {
@@ -109,6 +109,28 @@ describe('TranslationController', () => {
     await settingsItem.setValue({ ...DEFAULT_SETTINGS, enabled: false });
     controller = new TranslationController(webKAdapter);
     await controller.start();
+    await settle();
+    expect(document.querySelector('#in .message')!.textContent).toBe('Привіт усім, це новина');
+  });
+
+  it('sends nothing and keeps the original until the user has agreed', async () => {
+    await settingsItem.setValue({ ...DEFAULT_SETTINGS, targetLanguage: 'en' });
+    controller = new TranslationController(webKAdapter);
+    await controller.start();
+    await settle();
+    expect(sent.filter((m) => m.type === 'translate')).toHaveLength(0);
+    expect(document.querySelector('#in .message')!.textContent).toBe('Привіт усім, це новина');
+  });
+
+  it('translates after the user agrees and goes back to the original when the agreement is withdrawn', async () => {
+    await settingsItem.setValue({ ...DEFAULT_SETTINGS, targetLanguage: 'en' });
+    controller = new TranslationController(webKAdapter);
+    await controller.start();
+    await settle();
+    await settingsItem.setValue({ ...DEFAULT_SETTINGS, targetLanguage: 'en', consent: true });
+    await settle();
+    expect(document.querySelector('#in .message')!.textContent).not.toBe('Привіт усім, це новина');
+    await settingsItem.setValue({ ...DEFAULT_SETTINGS, targetLanguage: 'en', consent: false });
     await settle();
     expect(document.querySelector('#in .message')!.textContent).toBe('Привіт усім, це новина');
   });

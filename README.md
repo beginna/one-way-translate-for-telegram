@@ -30,9 +30,13 @@ translated on its own, so chats that mix several languages work too.
 
 ## Privacy
 
-- **The text of the messages you read is sent to the translation service you
-  enabled** (Google Translate by default). Nothing else is sent: no account, no
-  chat list, no contacts, no identifiers. Check the privacy policy of the
+- **Nothing is sent before you agree.** After installation the settings page opens
+  and asks for your agreement; you can withdraw it there at any time, which stops
+  translation at once and restores the original texts.
+- **The text of the messages you read, plus chat names and channel descriptions
+  shown in Telegram Web, is sent to the translation service you enabled** (Google
+  Translate by default). Nothing else is sent: no account, no chat list, no
+  contacts, no identifiers. Check the privacy policy of the
   service you use. The browser's own translator works on your device only.
 - Text that is already in your language is detected locally and not sent anywhere.
 - Settings are stored in the browser (`storage.sync`, may sync with your browser

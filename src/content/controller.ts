@@ -103,7 +103,7 @@ export class TranslationController {
   }
 
   private isActiveForCurrentChat(): boolean {
-    if (!this.settings?.enabled) return false;
+    if (!this.settings?.enabled || !this.settings.consent) return false;
     const chatId = this.adapter.getCurrentChatId();
     return !chatId || !this.settings.disabledChats.includes(chatId);
   }

@@ -124,5 +124,29 @@
   "optPrivacy": {
     "message": "Privacy: the texts of the messages you read are sent to the selected translation service (currently Google Translate) so they can be translated. Nothing else is collected, and there is no tracking or analytics.",
     "description": "optPrivacy"
+  },
+  "optConsentTitle": {
+    "message": "Your agreement",
+    "description": "Title of the consent card"
+  },
+  "optConsentText": {
+    "message": "To translate, this extension sends the text of the Telegram Web messages you read, and the chat names and channel descriptions shown there, to Google Translate (translate.googleapis.com). Nothing is sent before you agree, nothing goes to any other server, and nothing is tracked. The text is only used to get the translation. You can withdraw your agreement here at any time.",
+    "description": "Consent text"
+  },
+  "optConsentAgree": {
+    "message": "I agree – start translating",
+    "description": "Agree button"
+  },
+  "optConsentWithdraw": {
+    "message": "Withdraw agreement",
+    "description": "Withdraw button"
+  },
+  "optConsentGiven": {
+    "message": "You agreed. Translation is on.",
+    "description": "Status when agreed"
+  },
+  "optConsentMissing": {
+    "message": "Translation is paused until you agree.",
+    "description": "Status when not agreed"
   }
 }

@@ -46,6 +46,19 @@ const sortedLanguages = [...TARGET_LANGUAGES].sort((a, b) =>
   languageNames.get(a)!.localeCompare(languageNames.get(b)!, uiLanguage),
 );
 
+// ---- Agreement to send text to the translation service ----
+const consentAgree = $<HTMLButtonElement>('consent-agree');
+const consentWithdraw = $<HTMLButtonElement>('consent-withdraw');
+function renderConsent() {
+  consentAgree.hidden = settings.consent;
+  consentWithdraw.hidden = !settings.consent;
+  $('consent-status').textContent = t(settings.consent ? 'optConsentGiven' : 'optConsentMissing');
+  $('consent-card').classList.toggle('pending', !settings.consent);
+}
+consentAgree.addEventListener('click', () => void update({ consent: true }).then(renderConsent));
+consentWithdraw.addEventListener('click', () => void update({ consent: false }).then(renderConsent));
+renderConsent();
+
 // ---- On / off ----
 const enabledInput = $<HTMLInputElement>('enabled');
 enabledInput.checked = settings.enabled;
@@ -208,6 +221,7 @@ $('clear-cache').addEventListener('click', async () => {
 settingsItem.watch(async () => {
   settings = await getSettings();
   enabledInput.checked = settings.enabled;
+  renderConsent();
   targetSelect.value = settings.targetLanguage;
   renderNever();
   renderProviders();

@@ -38,6 +38,11 @@ export default defineBackground(() => {
     store: createBrowserCacheStore(),
   });
 
+  // After the installation, open the settings page so the user can read the notice and agree.
+  browser.runtime.onInstalled.addListener((details) => {
+    if (details.reason === 'install') void browser.runtime.openOptionsPage();
+  });
+
   browser.runtime.onMessage.addListener((message: ExtensionMessage, sender) => {
     switch (message?.type) {
       case 'clear-cache':
@@ -49,7 +54,7 @@ export default defineBackground(() => {
       case 'translate':
         return (async (): Promise<TranslateResponse> => {
           const settings = await getSettings();
-          if (!settings.enabled) {
+          if (!settings.enabled || !settings.consent) {
             return { results: message.items.map(() => ({ status: 'skipped', reason: 'disabled' })) };
           }
           const results = await service.translateBatch(message.items, {

@@ -20,6 +20,8 @@ export interface Settings {
   providers: ProviderSetting[];
   /** Chats where translation was switched off (chat ids). All other chats are on. */
   disabledChats: string[];
+  /** The user agreed to send Telegram text to the translation service. Nothing is sent before. */
+  consent: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -31,6 +33,7 @@ export const DEFAULT_SETTINGS: Settings = {
     { id: 'browser', enabled: true },
   ],
   disabledChats: [],
+  consent: false,
 };
 
 export const settingsItem = storage.defineItem<Settings>('sync:settings', {
