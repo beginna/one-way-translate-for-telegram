@@ -1,4 +1,4 @@
-# Telegram One-Way Translate
+# One-Way Translate for Telegram
 
 A browser extension for **Chrome** and **Firefox** that automatically translates
 [Telegram Web](https://web.telegram.org) into your preferred language: messages,
